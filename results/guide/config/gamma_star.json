@@ -1,0 +1,10 @@
+{
+  "gamma_star": {
+    "RO-B": 0.5,
+    "RO-2S": 0.5,
+    "RMPC": 0.0
+  },
+  "rule": "For each family F in {RO-B, RO-2S, RMPC}: Gamma*_F = the Gamma of the grid with the lowest mean C_op_adj on the VAL trajectories at kappa = 1 (unserved energy priced at VOLL); exact ties -> smaller Gamma. Chosen because r_viol (hard plant violation) is identically 0 by construction of the real-time safety layer, so a threshold rule on r_viol would be degenerate.",
+  "utc_time": "2026-10-14T17:30:38+00:00",
+  "n_val": 200
+}

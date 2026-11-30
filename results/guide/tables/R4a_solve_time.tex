@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\caption{Solve times per solver call, sequential benchmark (one task at a time); Gurobi 0.001 MIP gap, single thread. (1.53): max < 0.5 x T\_update (900 s for RMPC/DMPC, 24 h for day-ahead plans).}
+\label{tab:R4a}
+\begin{tabular}{lrrrr}
+\toprule
+method & median (s) & P95 (s) & max (s) & meets (1.53) \\
+\midrule
+ORACLE & 0.017 & 0.070 & 0.089 & True \\
+DET & 0.017 & 0.056 & 0.068 & True \\
+DMPC & 0.010 & 0.056 & 0.096 & True \\
+SO & 1.277 & 3.385 & 4.206 & True \\
+CVaR & 2.049 & 3.718 & 5.539 & True \\
+CC & 1.845 & 4.425 & 5.755 & True \\
+DRO & 2.445 & 4.677 & 6.071 & True \\
+RO-B@G0.50 & 0.043 & 0.080 & 0.091 & True \\
+RO-2S@G0.50 & 0.340 & 0.734 & 0.861 & True \\
+RMPC@G0.50 & 0.110 & 0.394 & 1.066 & True \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,66 @@
+simulation:
+  dt_minutes: 15
+  steps_per_day: 96
+  horizon_steps: 96
+  update_steps: 1
+
+data:
+  raw_file: data/raw/historical_data.csv
+  raw_resolution_minutes: 60
+  timestamp_label: interval_start
+  timezone: local_standard_time
+  columns:
+    time: DateTime
+    load_inflexible: Inflexible Load
+    load_flexible: [Flexible Load 1, Flexible Load 2]
+    price: RTP
+    ghi: GHI
+    temperature: T2m
+    pv: PV Power
+    wind: Wind Power
+  scaling:
+    pv_reference_kw: 150.0
+    wind_reference_kw: 132.0
+    load_peak_kw: 450.0
+  wind_override_file: null
+  quality:
+    constant_run_flag_hours: 24
+    pv_daylight_zero_flag_hours: 24
+
+split:
+  train: 0.60
+  validation: 0.20
+  test: 0.20
+
+pv:
+  capacity_kw: 250.0
+wind:
+  capacity_kw: 150.0
+
+generator:
+  p_min_kw: 30.0
+  p_max_kw: 300.0
+  ramp_up_kw_per_step: 100.0
+  ramp_down_kw_per_step: 100.0
+  initial_on: false
+  initial_p_kw: 0.0
+
+bess:
+  energy_kwh: 500.0
+  p_charge_max_kw: 200.0
+  p_discharge_max_kw: 200.0
+  soc_min: 0.10
+  soc_max: 0.90
+  soc_initial: 0.50
+  soc_terminal: 0.50
+  soc_terminal_tolerance: 0.05
+  eta_charge: 0.95
+  eta_discharge: 0.95
+
+grid:
+  import_max_kw: 300.0
+  export_max_kw: 300.0
+
+demand_response:
+  max_fraction: 0.20
+  energy_neutral: daily

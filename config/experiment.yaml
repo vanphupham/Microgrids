@@ -1,0 +1,38 @@
+solver:
+  name: gurobi
+  mip_gap: 1.0e-3
+  time_limit_s: 30
+  time_limit_dayahead_s: 300
+  threads: 1
+  feasibility_tol: 1.0e-6
+  optimality_tol: 1.0e-6
+
+parallel:
+  workers: 12
+
+monte_carlo:
+  n_trajectories: 1000
+  seeds: [1, 2, 3, 4, 5]
+  island_probability: 0.30
+  island_duration_h: [2, 3, 4]
+  island_start_window: ["06:00", "20:00"]
+  residual_pool: test_day_swap
+  season_window_days: 45
+
+sensitivity:
+  n_trajectories: 200
+  seed: 1
+  error_scale: [0.5, 1.0, 1.5, 2.0]
+  bess_energy_kwh: [0, 250, 500, 750, 1000]
+  dr_fraction: [0.0, 0.10, 0.20, 0.30]
+  pcc_kw: [200, 300, 400, 500]
+
+methods:
+  M0: Oracle
+  M1: Deterministic
+  M2: Stochastic
+  M3a: CVaR
+  M3b: Chance-constrained
+  M4: Robust
+  M5: RMPC
+  M6: DRO

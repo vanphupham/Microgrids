@@ -1,0 +1,17 @@
+stress_days:
+  n_days: 100
+  base_errors: central50
+
+S1:  {name: Nominal}
+S2:  {name: PV underproduction, pv_factor: 0.75, window: ["09:00", "16:00"],
+      cloud_ramps: [{start: "11:00", minutes: 45, factor: 0.35}, {start: "14:00", minutes: 30, factor: 0.40}]}
+S3:  {name: Wind uncertainty, wind_rel_amplitude: 0.40, correlation_hours: 3.0}
+S4:  {name: Load underprediction, load_factor: 1.08, window: ["17:00", "21:00"]}
+S4b: {name: Load underprediction (OOD), load_factor: 1.15, window: ["17:00", "21:00"]}
+S5:  {name: Joint RES/load stress, pv_factor: 0.80, wind_factor: 0.75, load_factor: 1.10}
+S6:  {name: Price shock, buy_factor: 1.5, window: ["17:00", "20:00"], sell_factor: 0.5, sell_window: ["11:00", "14:00"]}
+S7:  {name: BESS derating, energy_factor: 0.80, rte_drop: 0.05}
+S8:  {name: Islanding, island_window: ["17:00", "21:00"]}
+S9:  {name: Compound extreme stress, pv_factor: 0.75, wind_factor: 0.70, load_factor: 1.15,
+      bess_energy_factor: 0.80, island_window: ["17:00", "21:00"], price_factor: 1.5, price_window: ["15:00", "17:00"]}
+S10: {name: Distribution shift, sigma_factor: 1.5, pv_bias_clear_sky: -0.05, load_bias_rel: 0.03}

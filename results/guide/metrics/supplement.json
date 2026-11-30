@@ -1,0 +1,133 @@
+{
+ "clustered_bootstrap": {
+  "B": 2000,
+  "seed": 0,
+  "n_forecast_days": 216,
+  "n_residual_days": 217
+ },
+ "solver": {
+  "time_limit": [
+   {
+    "method": "RMPC@G0.25",
+    "size": 7,
+    "min": 0.00132436725839,
+    "median": 0.00232540155848,
+    "max": 0.00353038558274
+   },
+   {
+    "method": "RMPC@G0.50",
+    "size": 5,
+    "min": 0.00104945601196,
+    "median": 0.00119934174905,
+    "max": 0.00169576114925
+   }
+  ],
+  "time_limit_solves": [
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100121,
+    "k": 2,
+    "solve_time_s": 30.0225679874,
+    "mip_gap": 0.00167679761061
+   },
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100121,
+    "k": 3,
+    "solve_time_s": 30.0015590191,
+    "mip_gap": 0.00137389459838
+   },
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100178,
+    "k": 32,
+    "solve_time_s": 30.0006101131,
+    "mip_gap": 0.00345548785155
+   },
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100178,
+    "k": 33,
+    "solve_time_s": 30.0031220913,
+    "mip_gap": 0.00293187230051
+   },
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100178,
+    "k": 34,
+    "solve_time_s": 30.0013730526,
+    "mip_gap": 0.00232540155848
+   },
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100178,
+    "k": 35,
+    "solve_time_s": 30.0185630322,
+    "mip_gap": 0.00353038558274
+   },
+   {
+    "method": "RMPC@G0.25",
+    "traj": 100178,
+    "k": 36,
+    "solve_time_s": 30.0003859997,
+    "mip_gap": 0.00132436725839
+   },
+   {
+    "method": "RMPC@G0.50",
+    "traj": 100299,
+    "k": 0,
+    "solve_time_s": 30.0008649826,
+    "mip_gap": 0.00169576114925
+   },
+   {
+    "method": "RMPC@G0.50",
+    "traj": 100299,
+    "k": 1,
+    "solve_time_s": 30.0013141632,
+    "mip_gap": 0.00108447405301
+   },
+   {
+    "method": "RMPC@G0.50",
+    "traj": 100299,
+    "k": 4,
+    "solve_time_s": 30.0008270741,
+    "mip_gap": 0.00124625654838
+   },
+   {
+    "method": "RMPC@G0.50",
+    "traj": 100299,
+    "k": 5,
+    "solve_time_s": 30.0013661385,
+    "mip_gap": 0.00119934174905
+   },
+   {
+    "method": "RMPC@G0.50",
+    "traj": 100299,
+    "k": 6,
+    "solve_time_s": 30.0011479855,
+    "mip_gap": 0.00104945601196
+   }
+  ],
+  "RO-B@G0.50": {
+   "trajectories": 1000,
+   "distinct_plans": 504,
+   "distinct_failed_plans": 70,
+   "plan_solves_ok": 806,
+   "failed_plans": 70,
+   "trajectories_on_failed_plans": 71,
+   "fallback_trajectories": 71,
+   "plan_solves_logged": 876,
+   "status_counts": {
+    "optimal": 806,
+    "failed_3": 70
+   }
+  }
+ },
+ "pv_coverage": {
+  "all_intervals": 0.9759943181818181,
+  "daylight_intervals": 0.9526079641054402,
+  "daylight_share": 0.506534090909091,
+  "daylight_min_over_h": 0.8103448275862069
+ },
+ "dro_radius": 0.7045248149812738
+}

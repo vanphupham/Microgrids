@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\small
+\caption{Coverage of budgeted sets on the TEST residuals: guide form (per interval across PV/WT/L) and the net-load set used by RO-B/RO-2S/RMPC (budget over the 24-h horizon).}
+\label{tab:R5b}
+\begin{tabular}{lrrr}
+\toprule
+set & Gamma & interval\_coverage & joint\_day\_coverage \\
+\midrule
+guide form: PV/WT/L per interval, sum\_q z <= Gamma & 1.0 & 73.8 & 12.7 \\
+guide form: PV/WT/L per interval, sum\_q z <= Gamma & 2.0 & 89.0 & 37.3 \\
+guide form: PV/WT/L per interval, sum\_q z <= Gamma & 3.0 & 89.2 & 37.3 \\
+EMS set: net load, |z\_t|<=1, sum\_t z\_t <= gamma*T (T=96) & 0.2 & 94.8 & 37.3 \\
+EMS set: net load, |z\_t|<=1, sum\_t z\_t <= gamma*T (T=96) & 0.5 & 94.8 & 59.5 \\
+EMS set: net load, |z\_t|<=1, sum\_t z\_t <= gamma*T (T=96) & 0.8 & 94.8 & 60.0 \\
+EMS set: net load, |z\_t|<=1, sum\_t z\_t <= gamma*T (T=96) & 1.0 & 94.8 & 60.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

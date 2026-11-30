@@ -1,0 +1,426 @@
+_note: Frozen before the guide runs. Do not edit; a change requires a new run_id and a registry note.
+dt_h: 0.25
+E_B: 500.0
+eta_ch: 0.95
+eta_dis: 0.95
+SOC_min: 0.1
+SOC_max: 0.9
+SOC_0: 0.5
+SOC_target: 0.5
+SOC_target_band: 0.05
+v_E: 0.07740506151699644
+P_ch_max: 200.0
+P_dis_max: 200.0
+P_G_max: 300.0
+P_G_max_export: 300.0
+P_DG_min: 30.0
+P_DG_max: 300.0
+r_up: 100.0
+r_dn: 100.0
+tol_kW: 1.0e-06
+tol_soc: 1.0e-09
+tol_shed_kW: 1.0e-06
+T_update_s:
+  RMPC: 900.0
+  DMPC: 900.0
+  day_ahead: 86400.0
+margin: 0.5
+alpha_cvar: 0.95
+n_bootstrap: 2000
+bootstrap_seed: 0
+seed: 1
+splits:
+  calibration:
+  - '2015-01-01'
+  - '2016-10-18'
+  validation:
+  - '2016-10-19'
+  - '2017-05-25'
+  test:
+  - '2017-05-26'
+  - '2017-12-31'
+grids:
+  Gamma:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 0.75
+  - 1.0
+  Gamma_unit: fraction of the horizon length T (Gamma_abs = Gamma * T)
+  kappa:
+  - 0.5
+  - 1.0
+  - 1.5
+  - 2.0
+  - 3.0
+scenario_override:
+  S7:
+    E_B: 400.0
+    eta_ch: 0.9233092656309694
+    eta_dis: 0.9233092656309694
+  S9:
+    E_B: 400.0
+    eta_ch: 0.95
+    eta_dis: 0.95
+terminal_soc_handling: soft band constraint SOC_T +/- 0.05 in every planning model; realised cost reported both uncorrected
+  (C_op) and with the registered terminal-energy correction C_op_adj = C_op + v_E * E_B,plant * (SOC_target - SOC_final),
+  v_E = 0.0774 USD/kWh
+trajectories:
+  N_test: 1000
+  test_seed: 1
+  test_traj_id: 100000 + id (Monte Carlo seed 1 of the campaign)
+  N_val: 200
+  val_seed: 11
+  val_pool: validation days 2016-10-19 .. 2017-05-25
+  stress_days_per_scenario: 100
+  N_timing: 30
+methods:
+  ORACLE: M0 hindsight MILP on realised data and true BESS (reference only)
+  DET: M1 deterministic day-ahead schedule, default real-time recourse
+  DMPC: 'deterministic MPC: RMPC engine with Gamma = 0 (15-min re-solve, shrinking 24-h horizon)'
+  SO: M2 two-stage stochastic (SAA, 30 reduced scenarios)
+  CVaR: M3a mean-CVaR (beta 0.5, alpha 0.95)
+  CC: M3b chance-constrained via CVaR approximation (eps 0.05) - extra method, not in the guide list
+  RO-B: 'static budgeted robust: Gamma-budget net-load set, fixed default recourse (PCC when connected, BESS when islanded)'
+  RO-2S: two-stage budgeted robust with affine participation-factor recourse (campaign M4)
+  DRO: M6 Wasserstein DRO, radius from the train->validation residual shift
+  RMPC: M5 robust MPC, same set as RO-2S, 15-min re-solve, shrinking 24-h horizon
+gamma_star_rule: 'For each family F in {RO-B, RO-2S, RMPC}: Gamma*_F = the Gamma of the grid with the lowest mean C_op_adj
+  on the VAL trajectories at kappa = 1 (unserved energy priced at VOLL); exact ties -> smaller Gamma. Chosen because r_viol
+  (hard plant violation) is identically 0 by construction of the real-time safety layer, so a threshold rule on r_viol would
+  be degenerate.'
+violation_definitions:
+  hard_viol: guide hard_violations() on dispatch_long with plant parameters (scenario_override)
+  shed_event: any P_shed > tol_shed_kW in the day
+  rtc_override: any interval in which the real-time safety layer had to change an EMS set-point or participation share to
+    respect a physical limit (SOC, BESS power, DG limits/ramp, PCC) - reported as r_override
+registered_pairs:
+- - DMPC
+  - DET
+- - RMPC
+  - DMPC
+- - RO-B
+  - DET
+- - RO-2S
+  - DET
+- - RMPC
+  - RO-2S
+- - '*'
+  - ORACLE
+selection_rules:
+  E1: test day at the median of the daily mean |net-load day-ahead error| over all test days
+  E5_R3: S9 day whose DET energy-not-served is closest to the median over the 100 S9 days (same day for every method)
+solver:
+  name: gurobi
+  mip_gap: 0.001
+  time_limit_s: 30
+  time_limit_dayahead_s: 300
+  threads: 1
+  feasibility_tol: 1.0e-06
+  optimality_tol: 1.0e-06
+units:
+  currency: USD
+  power: kW
+  energy: kWh
+data:
+  source: historical_data.csv (Stage-1 dataset of the author), hourly, 2015-01-01 .. 2017-12-31, downscaled to 15 min (mean
+    preserving)
+  label: 'SYNTHETIC/COMPOSITE scenario: the wind column repeats one year three times (data audit); results provisional'
+project_config:
+  costs:
+    currency: USD
+    generator:
+      a_usd_per_kw2h: 6.0e-05
+      b_usd_per_kwh: 0.08
+      c_usd_per_h: 4.0
+      pwl_segments: 6
+    grid:
+      tou_network_charge_usd_per_kwh:
+        off_peak: 0.01
+        shoulder: 0.025
+        peak: 0.05
+      tou_hours:
+        off_peak:
+        - - 23
+          - 24
+        - - 0
+          - 7
+        shoulder:
+        - - 7
+          - 17
+        - - 21
+          - 23
+        peak:
+        - - 17
+          - 21
+    bess:
+      c_deg_usd_per_kwh: 0.015
+    curtailment:
+      c_curt_usd_per_kwh: 0.03
+    demand_response:
+      c_dr_usd_per_kwh: 0.03
+    shedding:
+      voll_usd_per_kwh: 5.0
+    spill:
+      c_spill_usd_per_kwh: 5.0
+    terminal_energy_value: auto
+  experiment:
+    solver:
+      name: gurobi
+      mip_gap: 0.001
+      time_limit_s: 30
+      time_limit_dayahead_s: 300
+      threads: 1
+      feasibility_tol: 1.0e-06
+      optimality_tol: 1.0e-06
+    parallel:
+      workers: 12
+    monte_carlo:
+      n_trajectories: 1000
+      seeds:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      island_probability: 0.3
+      island_duration_h:
+      - 2
+      - 3
+      - 4
+      island_start_window:
+      - 06:00
+      - '20:00'
+      residual_pool: test_day_swap
+      season_window_days: 45
+    sensitivity:
+      n_trajectories: 200
+      seed: 1
+      error_scale:
+      - 0.5
+      - 1.0
+      - 1.5
+      - 2.0
+      bess_energy_kwh:
+      - 0
+      - 250
+      - 500
+      - 750
+      - 1000
+      dr_fraction:
+      - 0.0
+      - 0.1
+      - 0.2
+      - 0.3
+      pcc_kw:
+      - 200
+      - 300
+      - 400
+      - 500
+    methods:
+      M0: Oracle
+      M1: Deterministic
+      M2: Stochastic
+      M3a: CVaR
+      M3b: Chance-constrained
+      M4: Robust
+      M5: RMPC
+      M6: DRO
+  scenarios:
+    stress_days:
+      n_days: 100
+      base_errors: central50
+    S1:
+      name: Nominal
+    S2:
+      name: PV underproduction
+      pv_factor: 0.75
+      window:
+      - 09:00
+      - '16:00'
+      cloud_ramps:
+      - start: '11:00'
+        minutes: 45
+        factor: 0.35
+      - start: '14:00'
+        minutes: 30
+        factor: 0.4
+    S3:
+      name: Wind uncertainty
+      wind_rel_amplitude: 0.4
+      correlation_hours: 3.0
+    S4:
+      name: Load underprediction
+      load_factor: 1.08
+      window:
+      - '17:00'
+      - '21:00'
+    S4b:
+      name: Load underprediction (OOD)
+      load_factor: 1.15
+      window:
+      - '17:00'
+      - '21:00'
+    S5:
+      name: Joint RES/load stress
+      pv_factor: 0.8
+      wind_factor: 0.75
+      load_factor: 1.1
+    S6:
+      name: Price shock
+      buy_factor: 1.5
+      window:
+      - '17:00'
+      - '20:00'
+      sell_factor: 0.5
+      sell_window:
+      - '11:00'
+      - '14:00'
+    S7:
+      name: BESS derating
+      energy_factor: 0.8
+      rte_drop: 0.05
+    S8:
+      name: Islanding
+      island_window:
+      - '17:00'
+      - '21:00'
+    S9:
+      name: Compound extreme stress
+      pv_factor: 0.75
+      wind_factor: 0.7
+      load_factor: 1.15
+      bess_energy_factor: 0.8
+      island_window:
+      - '17:00'
+      - '21:00'
+      price_factor: 1.5
+      price_window:
+      - '15:00'
+      - '17:00'
+    S10:
+      name: Distribution shift
+      sigma_factor: 1.5
+      pv_bias_clear_sky: -0.05
+      load_bias_rel: 0.03
+  system:
+    simulation:
+      dt_minutes: 15
+      steps_per_day: 96
+      horizon_steps: 96
+      update_steps: 1
+    data:
+      raw_file: data/raw/historical_data.csv
+      raw_resolution_minutes: 60
+      timestamp_label: interval_start
+      timezone: local_standard_time
+      columns:
+        time: DateTime
+        load_inflexible: Inflexible Load
+        load_flexible:
+        - Flexible Load 1
+        - Flexible Load 2
+        price: RTP
+        ghi: GHI
+        temperature: T2m
+        pv: PV Power
+        wind: Wind Power
+      scaling:
+        pv_reference_kw: 150.0
+        wind_reference_kw: 132.0
+        load_peak_kw: 450.0
+      wind_override_file: null
+      quality:
+        constant_run_flag_hours: 24
+        pv_daylight_zero_flag_hours: 24
+    split:
+      train: 0.6
+      validation: 0.2
+      test: 0.2
+    pv:
+      capacity_kw: 250.0
+    wind:
+      capacity_kw: 150.0
+    generator:
+      p_min_kw: 30.0
+      p_max_kw: 300.0
+      ramp_up_kw_per_step: 100.0
+      ramp_down_kw_per_step: 100.0
+      initial_on: false
+      initial_p_kw: 0.0
+    bess:
+      energy_kwh: 500.0
+      p_charge_max_kw: 200.0
+      p_discharge_max_kw: 200.0
+      soc_min: 0.1
+      soc_max: 0.9
+      soc_initial: 0.5
+      soc_terminal: 0.5
+      soc_terminal_tolerance: 0.05
+      eta_charge: 0.95
+      eta_discharge: 0.95
+    grid:
+      import_max_kw: 300.0
+      export_max_kw: 300.0
+    demand_response:
+      max_fraction: 0.2
+      energy_neutral: daily
+  uncertainty:
+    calibration:
+      coverage: 0.95
+      coverage_levels:
+      - 0.9
+      - 0.95
+      - 0.99
+      conditioning:
+      - horizon
+      - target_time_of_day
+      - season
+      tod_pooling_steps: 4
+      monotone_in_horizon: true
+      symmetric: true
+    robust:
+      gamma_fraction:
+      - 0.0
+      - 0.25
+      - 0.5
+      - 0.75
+      - 1.0
+      gamma_default: 0.5
+      price_uncertainty: false
+      tie_break_eps: 0.01
+    scenarios:
+      generator: gaussian_copula
+      n_raw: 2000
+      n_design: 30
+      n_design_sweep:
+      - 10
+      - 20
+      - 30
+      - 50
+      - 100
+      reduction: kmeans_medoid
+    cvar:
+      alpha: 0.95
+      beta:
+      - 0.0
+      - 0.25
+      - 0.5
+      - 1.0
+      beta_default: 0.5
+    chance_constraint:
+      epsilon:
+      - 0.1
+      - 0.05
+      - 0.01
+      epsilon_default: 0.05
+    dro:
+      enabled: true
+      radius: auto
+    rmpc:
+      horizons_h:
+      - 4
+      - 8
+      - 12
+      - 24
+      horizon_default_h: 24

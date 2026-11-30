@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\caption{Reliability on the TEST set ($N_{test}=1000$, $\kappa=1$). r\_shed: share of days with any load shedding; r\_override: share of days on which the real-time safety layer had to change an EMS set-point. The hard-violation rate r\_viol is 0 for every method.}
+\label{tab:R1b}
+\begin{tabular}{lrrrr}
+\toprule
+method & EENS (kWh/day) & LPSP (\%) & r\_shed (\%) & r\_override (\%) \\
+\midrule
+ORACLE & 0.00 & 0.00 & 0.00 & 0.00 \\
+DET & 7.72 & 0.10 & 11.10 & 88.30 \\
+DMPC & 0.15 & 0.00 & 3.30 & 87.00 \\
+SO & 2.57 & 0.04 & 5.30 & 66.30 \\
+CVaR & 2.51 & 0.03 & 5.70 & 69.60 \\
+CC & 2.78 & 0.04 & 5.80 & 65.90 \\
+DRO & 2.65 & 0.04 & 6.00 & 69.60 \\
+RO-B@G0.50 & 4.45 & 0.06 & 8.30 & 22.30 \\
+RO-2S@G0.50 & 0.53 & 0.01 & 1.40 & 15.40 \\
+RMPC@G0.50 & 0.03 & 0.00 & 1.30 & 21.80 \\
+\bottomrule
+\end{tabular}
+\end{table}

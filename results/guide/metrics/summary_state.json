@@ -1,0 +1,29 @@
+{
+ "gamma_star": {
+  "RO-B": 0.5,
+  "RO-2S": 0.5,
+  "RMPC": 0.0
+ },
+ "main_methods": [
+  "ORACLE",
+  "DET",
+  "DMPC",
+  "SO",
+  "CVaR",
+  "CC",
+  "DRO",
+  "RO-B@G0.50",
+  "RO-2S@G0.50",
+  "RMPC@G0.50"
+ ],
+ "e1_issue": "2017-09-24 00:00:00",
+ "s9_day": 978,
+ "n_test": 1000,
+ "stages": [
+  "KAPPA",
+  "STRESS",
+  "TEST",
+  "TIMING",
+  "VAL"
+ ]
+}

@@ -1,0 +1,8 @@
+set,Gamma,interval_coverage,joint_day_coverage
+"guide form: PV/WT/L per interval, sum_q z <= Gamma",1.0,0.7375473484848485,0.12727272727272726
+"guide form: PV/WT/L per interval, sum_q z <= Gamma",2.0,0.8899621212121213,0.37272727272727274
+"guide form: PV/WT/L per interval, sum_q z <= Gamma",3.0,0.8920454545454546,0.37272727272727274
+"EMS set: net load, |z_t|<=1, sum_t z_t <= gamma*T (T=96)",0.25,0.9481060606060606,0.37272727272727274
+"EMS set: net load, |z_t|<=1, sum_t z_t <= gamma*T (T=96)",0.5,0.9481060606060606,0.5954545454545455
+"EMS set: net load, |z_t|<=1, sum_t z_t <= gamma*T (T=96)",0.75,0.9481060606060606,0.6
+"EMS set: net load, |z_t|<=1, sum_t z_t <= gamma*T (T=96)",1.0,0.9481060606060606,0.6

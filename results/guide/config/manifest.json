@@ -1,0 +1,13 @@
+{
+  "config_sha256": "ad6bebfcbf297eb3afb9f639d6d9f8eeb0d7802fbce0add7f2687144b6eb9d77",
+  "git_commit": "6ef881ed0fb6fd682f7a02b22a99f4b5d36bad42",
+  "git_dirty": true,
+  "code_sha256": "71f8e5464fb91db35e0cd8468a28c25211340a9093172cd819d469779a8418a3",
+  "python": "3.13.14",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "pandas": "3.0.3",
+  "numpy": "2.5.1",
+  "solver": "gurobi 13.0.2",
+  "hardware": "Apple M4 Pro, 14 cores, 48 GB, macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "utc_time": "2026-10-14T06:48:44+00:00"
+}

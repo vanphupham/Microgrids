@@ -1,0 +1,61 @@
+stage,check,result
+VAL,DET planned cost (C_plan_adj) <= other day-ahead plans (rel_tol 1e-3),pass
+VAL,"RO-B planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 28)",4 of 172 trajectories with a decrease (largest 19.60 %)
+VAL,"RO-2S planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",20 of 200 trajectories with a decrease (largest 0.41 %)
+VAL,"RMPC planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",16 of 200 trajectories with a decrease (largest 0.53 %)
+VAL,equal number of trajectories for every method,pass
+VAL,no NaN in cost/SOC metrics,pass
+VAL,"solver failures counted, runs never dropped","run errors 0; solver statuses {'optimal': 97871, 'time_limit': 120, 'failed_3': 112}; day-ahead DET fallbacks 112 ({'RO-B@G0.25': 28, 'RO-B@G0.50': 28, 'RO-B@G0.75': 28, 'RO-B@G1.00': 28}; on announced-islanding days: 112)"
+VAL,runs in raw logs = runs in registry,pass
+VAL,"metrics recomputed from dispatch_long = engine per-day metrics (cost, ENS, override flag)","max |dC| 4.65e-09 USD, max |dENS| 6.22e-10 kWh, override mismatches 0"
+VAL,hard violations recomputed from dispatch_long (simulator logs no hard-violation flag),r_viol = 0.0000 over 3200 trajectories
+TEST,"oracle <= every method on each trajectory (C_op, rel_tol 1e-06)",CC: 540; CVaR: 504; DET: 439; DMPC: 4; DRO: 479; RMPC@G0.25: 1; RO-2S@G0.00: 443; RO-2S@G0.25: 196; RO-2S@G0.50: 140; RO-2S@G0.75: 115; RO-2S@G1.00: 120; RO-B@G0.00: 443; RO-B@G0.25: 53; RO-B@G0.50: 52; RO-B@G0.75: 52; RO-B@G1.00: 52; SO: 529
+TEST,"oracle <= every method on each trajectory (C_op_adj, rel_tol 1e-06)",CC: 98; CVaR: 89; DET: 150; DMPC: 2; DRO: 71; RO-2S@G0.00: 151; RO-2S@G0.25: 23; RO-2S@G0.50: 5; RO-2S@G0.75: 8; RO-2S@G1.00: 8; RO-B@G0.00: 152; RO-B@G0.25: 7; RO-B@G0.50: 7; RO-B@G0.75: 7; RO-B@G1.00: 7; SO: 95
+TEST,"oracle <= every method on each trajectory (C_op_adj, rel_tol 0.001)",CC: 52; CVaR: 44; DET: 96; DRO: 35; RO-2S@G0.00: 94; RO-2S@G0.25: 11; RO-2S@G0.50: 2; RO-2S@G0.75: 3; RO-2S@G1.00: 3; RO-B@G0.00: 95; RO-B@G0.25: 6; RO-B@G0.50: 6; RO-B@G0.75: 6; RO-B@G1.00: 6; SO: 50
+TEST,"diagnosis of the oracle exceptions (C_op_adj, rel_tol 1e-3)","506 of 509 method-trajectory pairs end the day below the terminal band (0.45) that binds the oracle; excess mean 1.05, max 3.96 USD"
+TEST,DET planned cost (C_plan_adj) <= other day-ahead plans (rel_tol 1e-3),pass
+TEST,"RO-B planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 71)",41 of 929 trajectories with a decrease (largest 32.97 %)
+TEST,"RO-2S planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",48 of 1000 trajectories with a decrease (largest 0.51 %)
+TEST,"RMPC planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",57 of 1000 trajectories with a decrease (largest 0.41 %)
+TEST,equal number of trajectories for every method,pass
+TEST,no NaN in cost/SOC metrics,pass
+TEST,"solver failures counted, runs never dropped","run errors 0; solver statuses {'optimal': 493078, 'failed_3': 280, 'time_limit': 12}; day-ahead DET fallbacks 284 ({'RO-B@G0.25': 71, 'RO-B@G0.50': 71, 'RO-B@G0.75': 71, 'RO-B@G1.00': 71}; on announced-islanding days: 284)"
+TEST,runs in raw logs = runs in registry,pass
+TEST,"metrics recomputed from dispatch_long = engine per-day metrics (cost, ENS, override flag)","max |dC| 6.15e-09 USD, max |dENS| 7.33e-10 kWh, override mismatches 0"
+TEST,hard violations recomputed from dispatch_long (simulator logs no hard-violation flag),r_viol = 0.0000 over 21000 trajectories
+STRESS,"oracle <= every method on each trajectory (C_op, rel_tol 1e-06)",CC: 608; CVaR: 580; DET: 487; DMPC: 2; DRO: 544; RO-2S@G0.50: 246; RO-B@G0.50: 51; SO: 590
+STRESS,"oracle <= every method on each trajectory (C_op_adj, rel_tol 1e-06)",CC: 175; CVaR: 133; DET: 212; DMPC: 1; DRO: 102; RO-2S@G0.50: 39; RO-B@G0.50: 4; SO: 161
+STRESS,"oracle <= every method on each trajectory (C_op_adj, rel_tol 0.001)",CC: 82; CVaR: 65; DET: 133; DRO: 48; RO-2S@G0.50: 19; RO-B@G0.50: 1; SO: 72
+STRESS,"diagnosis of the oracle exceptions (C_op_adj, rel_tol 1e-3)","420 of 420 method-trajectory pairs end the day below the terminal band (0.45) that binds the oracle; excess mean 0.99, max 3.51 USD"
+STRESS,DET planned cost (C_plan_adj) <= other day-ahead plans (rel_tol 1e-3),RO-B@G0.50: 2
+STRESS,"RMPC planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",pass
+STRESS,equal number of trajectories for every method,pass
+STRESS,no NaN in cost/SOC metrics,pass
+STRESS,"solver failures counted, runs never dropped","run errors 0; solver statuses {'optimal': 219972, 'time_limit': 28}; day-ahead DET fallbacks 0 ({}; on announced-islanding days: 0)"
+STRESS,runs in raw logs = runs in registry,pass
+STRESS,"metrics recomputed from dispatch_long = engine per-day metrics (cost, ENS, override flag)","max |dC| 6.57e-09 USD, max |dENS| 6.25e-10 kWh, override mismatches 0"
+STRESS,hard violations recomputed from dispatch_long (simulator logs no hard-violation flag),r_viol = 0.0000 over 11000 trajectories
+KAPPA,"oracle <= every method on each trajectory (C_op, rel_tol 1e-06)",CC: 1637; CVaR: 1546; DET: 1436; DMPC: 20; DRO: 1430; RMPC@G0.50: 5; RO-2S@G0.50: 547; RO-B@G0.50: 261; SO: 1619
+KAPPA,"oracle <= every method on each trajectory (C_op_adj, rel_tol 1e-06)",CC: 235; CVaR: 210; DET: 381; DMPC: 11; DRO: 160; RO-2S@G0.50: 15; RO-B@G0.50: 20; SO: 228
+KAPPA,"oracle <= every method on each trajectory (C_op_adj, rel_tol 0.001)",CC: 108; CVaR: 95; DET: 209; DRO: 71; RO-2S@G0.50: 3; RO-B@G0.50: 13; SO: 106
+KAPPA,"diagnosis of the oracle exceptions (C_op_adj, rel_tol 1e-3)","598 of 605 method-trajectory pairs end the day below the terminal band (0.45) that binds the oracle; excess mean 0.89, max 3.11 USD"
+KAPPA,DET planned cost (C_plan_adj) <= other day-ahead plans (rel_tol 1e-3),pass
+KAPPA,"RMPC planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",pass
+KAPPA,equal number of trajectories for every method,pass
+KAPPA,no NaN in cost/SOC metrics,pass
+KAPPA,"solver failures counted, runs never dropped","run errors 0; solver statuses {'optimal': 793850, 'failed_3': 280, 'time_limit': 18}; day-ahead DET fallbacks 284 ({'RO-B@G0.50': 284}; on announced-islanding days: 284)"
+KAPPA,runs in raw logs = runs in registry,pass
+KAPPA,"metrics recomputed from dispatch_long = engine per-day metrics (cost, ENS, override flag)","max |dC| 6.84e-09 USD, max |dENS| 5.17e-09 kWh, override mismatches 0"
+KAPPA,hard violations recomputed from dispatch_long (simulator logs no hard-violation flag),r_viol = 0.0000 over 40000 trajectories
+TIMING,"oracle <= every method on each trajectory (C_op, rel_tol 1e-06)",CC: 11; CVaR: 11; DET: 11; DMPC: 1; DRO: 11; RO-2S@G0.50: 5; RO-B@G0.50: 2; SO: 11
+TIMING,"oracle <= every method on each trajectory (C_op_adj, rel_tol 1e-06)",CC: 3; CVaR: 4; DET: 5; DMPC: 1; DRO: 2; SO: 5
+TIMING,"oracle <= every method on each trajectory (C_op_adj, rel_tol 0.001)",CC: 1; CVaR: 1; DET: 4; DRO: 1; SO: 2
+TIMING,"diagnosis of the oracle exceptions (C_op_adj, rel_tol 1e-3)","8 of 9 method-trajectory pairs end the day below the terminal band (0.45) that binds the oracle; excess mean 0.87, max 1.47 USD"
+TIMING,DET planned cost (C_plan_adj) <= other day-ahead plans (rel_tol 1e-3),pass
+TIMING,"RMPC planned cost non-decreasing in Gamma (per trajectory, rel_tol 1e-3, DET-fallback plans excluded: 0)",pass
+TIMING,equal number of trajectories for every method,pass
+TIMING,no NaN in cost/SOC metrics,pass
+TIMING,"solver failures counted, runs never dropped","run errors 0; solver statuses {'optimal': 5993, 'failed_3': 1}; day-ahead DET fallbacks 1 ({'RO-B@G0.50': 1}; on announced-islanding days: 1)"
+TIMING,runs in raw logs = runs in registry,pass
+TIMING,"metrics recomputed from dispatch_long = engine per-day metrics (cost, ENS, override flag)","max |dC| 1.86e-09 USD, max |dENS| 3.33e-10 kWh, override mismatches 0"
+TIMING,hard violations recomputed from dispatch_long (simulator logs no hard-violation flag),r_viol = 0.0000 over 300 trajectories

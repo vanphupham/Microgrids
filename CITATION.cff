@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the book chapter it accompanies."
+title: "Microgrid EMS under uncertainty: companion code"
+type: software
+version: "1.2.0"
+authors:
+  - family-names: Pham
+    given-names: Van Phu
+    affiliation: "Soonchunhyang University"
+repository-code: "https://github.com/vanphupham/Microgrids"
+license: "MIT"
+keywords:
+  - microgrid
+  - energy management system
+  - robust optimization
+  - model predictive control
+  - uncertainty
+  - benchmark
+abstract: >-
+  Benchmark of nine EMS strategies and a perfect-forecast reference for a grid-connected microgrid under forecast
+  uncertainty: deterministic, stochastic, CVaR, chance-constrained, distributionally robust, budgeted robust with
+  predetermined and affine recourse, deterministic MPC, and robust MPC, with a common MILP core, common forecasts,
+  and a common real-time controller. Includes the per-trajectory results of the book chapter.
+preferred-citation:
+  type: book-chapter
+  title: "Uncertainty Modeling and Robust Control in Microgrid Operation"
+  authors:
+    - family-names: Pham
+      given-names: Van Phu
+  year: 2026
+  notes: "Book chapter (bibliographic details to be completed on publication)."

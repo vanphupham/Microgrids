@@ -1,0 +1,26 @@
+currency: USD
+generator:
+  a_usd_per_kw2h: 0.00006
+  b_usd_per_kwh: 0.080
+  c_usd_per_h: 4.0
+  pwl_segments: 6
+grid:
+  tou_network_charge_usd_per_kwh:
+    off_peak: 0.010
+    shoulder: 0.025
+    peak: 0.050
+  tou_hours:
+    off_peak: [[23, 24], [0, 7]]
+    shoulder: [[7, 17], [21, 23]]
+    peak: [[17, 21]]
+bess:
+  c_deg_usd_per_kwh: 0.015
+curtailment:
+  c_curt_usd_per_kwh: 0.03
+demand_response:
+  c_dr_usd_per_kwh: 0.03
+shedding:
+  voll_usd_per_kwh: 5.0
+spill:
+  c_spill_usd_per_kwh: 5.0
+terminal_energy_value: auto
