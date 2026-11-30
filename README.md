@@ -2,12 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24667292.svg)](https://doi.org/10.5281/zenodo.24667292)
 
-Companion code and results of the book chapter **"Uncertainty Modeling and Robust Control in Microgrid Operation"**
-(Pham Van Phu). Nine EMS strategies and a perfect-forecast reference are compared on one microgrid with the same
-forecasts, one MILP core, and one real-time controller, so every difference in outcome comes from the EMS decision.
-
-The files follow the chapter: `src/s1_4_*.py` is Section 1.4, `src/s1_5_*.py` Section 1.5, and so on, and every
-table and figure of Section 1.8 has its own script in `scripts/`.
+Companion code and results for the book chapter "Uncertainty Modeling and Robust Control in Microgrid Operation" (Pham Van Phu). Nine EMS strategies and a perfect-forecast reference are compared on a single microgrid using the same forecasts, a single MILP core, and a single real-time controller, so any differences in outcomes are due to the EMS decision.
 
 ## Requirements
 
