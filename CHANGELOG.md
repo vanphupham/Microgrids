@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (30 November 2026): Zenodo archive
+
+- Archived on Zenodo: DOI 10.5281/zenodo.24667292 (all versions: 10.5281/zenodo.24667291).
+- DOI added to `CITATION.cff` and `README.md`.
+
 ## 1.2.0 (27 November 2026): repository in chapter order
 
 The code follows the chapter so that a newcomer can read it section by section. Logic, numbers, defaults, and figure

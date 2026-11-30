@@ -2,7 +2,15 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the book chapter it accompanies."
 title: "Microgrid EMS under uncertainty: companion code"
 type: software
-version: "1.2.0"
+version: "1.2.1"
+doi: "10.5281/zenodo.24667292"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24667292"
+    description: "Archived version v1.2.1 (used in the chapter)"
+  - type: doi
+    value: "10.5281/zenodo.24667291"
+    description: "All versions (concept DOI)"
 authors:
   - family-names: Pham
     given-names: Van Phu

@@ -1,5 +1,7 @@
 # Microgrid EMS under uncertainty
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24667292.svg)](https://doi.org/10.5281/zenodo.24667292)
+
 Companion code and results of the book chapter **"Uncertainty Modeling and Robust Control in Microgrid Operation"**
 (Pham Van Phu). Nine EMS strategies and a perfect-forecast reference are compared on one microgrid with the same
 forecasts, one MILP core, and one real-time controller, so every difference in outcome comes from the EMS decision.
