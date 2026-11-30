@@ -129,4 +129,28 @@ The run logs of the published campaign (`Microgrids-run-logs-v1.1.zip`, attached
 
 ## Citation and licence
 
-Please cite the chapter (`CITATION.cff`). Code under the MIT licence (`LICENSE`); changes in `CHANGELOG.md`.
+If you use this code, please cite the book chapter and the archived code version. GitHub's "Cite this repository"
+button reads both from `CITATION.cff`.
+
+```bibtex
+@incollection{Pham2026Uncertainty,
+  author = {Pham, Van Phu},
+  title  = {Uncertainty Modeling and Robust Control in Microgrid Operation},
+  year   = {2026},
+  note   = {Book chapter, bibliographic details to be completed on publication}
+}
+
+@software{Pham2026MicrogridsCode,
+  author    = {Pham, Van Phu},
+  title     = {Microgrid EMS under uncertainty: companion code},
+  version   = {1.2.1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24667292},
+  url       = {https://doi.org/10.5281/zenodo.24667292}
+}
+```
+
+The code is released under the MIT licence (`LICENSE`). The stored results in `results/` are covered by the same
+licence. The source dataset is not included and is available from the author on request (`data/README.md`).
+Changes are listed in `CHANGELOG.md`.
