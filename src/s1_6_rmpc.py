@@ -1,4 +1,4 @@
-"""Section 1.6: robust MPC (RMPC, Eq. 1.56) re-solved every 15 min with a horizon shrinking to 24:00; gamma = 0 gives MPC."""
+"""Section 1.6: robust MPC (RMPC, Eq. 1.55) re-solved every 15 min with a horizon shrinking to 24:00; gamma = 0 gives MPC."""
 from __future__ import annotations
 
 import re

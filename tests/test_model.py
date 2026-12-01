@@ -1,4 +1,4 @@
-"""Sections 1.4-1.7.6: correctness tests of the planning models and the plant (most need the dataset and Gurobi)."""
+"""Sections 1.4-1.7.2: correctness tests of the planning models and the plant (most need the dataset and Gurobi)."""
 import copy
 
 import numpy as np

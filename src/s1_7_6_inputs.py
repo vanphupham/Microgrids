@@ -1,4 +1,4 @@
-"""Section 1.7.6: planning inputs shared by all methods (day-ahead issue at 00:00, rolling issue every 15 min)."""
+"""Section 1.7.2: planning inputs shared by all methods (day-ahead issue at 00:00, rolling issue every 15 min)."""
 from __future__ import annotations
 
 import numpy as np

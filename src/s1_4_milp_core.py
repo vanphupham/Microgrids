@@ -263,7 +263,7 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
 
 def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v: dict):
     # robust counterpart over the budgeted net-load set (1.20) by LP duality (RO, ARO, RMPC);
-    # single-interval limits use min(Gamma, 1), SOC limits every prefix, gamma_prefix gives the budgets Gamma(i) of (1.58)
+    # single-interval limits use min(Gamma, 1), SOC limits every prefix, gamma_prefix gives the budgets Gamma(i) of (1.57)
     T, dt = inp.T, P.dt
     a = v["alpha_used"]
     u, pdg, pch, pdis, pimp, pexp = v["u"], v["pdg"], v["pch"], v["pdis"], v["pimp"], v["pexp"]
@@ -326,7 +326,7 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
 
 
 def _scenario_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v: dict, info: dict):
-    # scenario recourse under the participation policy: SO (1.45), CVaR (1.48)-(1.49), CCO (1.63), DRO dual (1.64)
+    # scenario recourse under the participation policy: SO (1.45), CVaR (1.48)-(1.49), CCO and DRO dual (Section 1.7.2)
     T, dt = inp.T, P.dt
     a = v["alpha_used"]
     u, pdg, pch, pdis, pimp, pexp = v["u"], v["pdg"], v["pch"], v["pdis"], v["pimp"], v["pexp"]
@@ -374,7 +374,7 @@ def _scenario_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params,
         socU = soc[1:] - DU[:, 1:]
         m.addConstr(P.soc_min - socL <= vs[0], name="s_socL")
         m.addConstr(socU - P.soc_max <= vs[1], name="s_socU")
-        soc_pen = 2.0 * P.v_E if spec.kind == "cc" else P.voll  # near-hard SOC limits except for CCO (Section 1.7.6)
+        soc_pen = 2.0 * P.v_E if spec.kind == "cc" else P.voll  # near-hard SOC limits except for CCO (Section 1.7.2)
         cost = cost + soc_pen * E * vs.sum(axis=0).sum(axis=1) - P.v_E * E * (soc[T] - DL[:, T])
         if spec.kind == "cc":
             eps = spec.eps_cc
@@ -413,7 +413,7 @@ def plan_cost_parts(s: Schedule, buy: np.ndarray, sell: np.ndarray, P: Params) -
 
 
 def nominal_plan_cost(s: Schedule, buy: np.ndarray, sell: np.ndarray, P: Params) -> float:
-    # planned cost C^plan: the schedule under the forecast, exact quadratic fuel cost, terminal correction (1.67)
+    # planned cost C^plan: the schedule under the forecast, exact quadratic fuel cost, terminal correction (Section 1.7.2)
     dt = P.dt
     n = len(s.pdg)
     c = (P.dg_a * s.pdg ** 2 + P.dg_b * s.pdg + P.dg_c * s.u).sum() * dt

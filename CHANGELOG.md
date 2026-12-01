@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 (1 December 2026): numbering of the final chapter
+
+- Table numbers follow the final chapter: Table 1.3 of the earlier version was removed, so Tables 1.4–1.24 became 1.3–1.23. Figure numbers are unchanged.
+- Section 1.7 of the final chapter has three subsections (1.7.1 system, data, and uncertainty; 1.7.2 compared methods and evaluation; 1.7.3 additional experiments). References in the code, the README, and `chapter/` were updated. Module file names are unchanged.
+- Equation references follow the final chapter: Eqs. (1.56)–(1.58) became (1.55)–(1.57), and the former Eqs. (1.59)–(1.73) are now described in the text of Section 1.7.
+- `chapter/results.md` regenerated. No code logic or stored result changed.
+
 ## 1.2.1 (30 November 2026): Zenodo archive
 
 - Archived on Zenodo: DOI 10.5281/zenodo.24667292 (all versions: 10.5281/zenodo.24667291).

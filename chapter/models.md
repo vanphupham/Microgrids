@@ -56,8 +56,8 @@ piecewise-linear approximation in the plan and exact in the plant. The benchmark
 |---|---|---|
 | SO | $\min_x C(x) + \sum_s p_s Q(x,\xi_s)$, Eq. (1.45) | `src/s1_5_stochastic.py` (`saa`) |
 | CVaR | $\min_x \mathbb{E}[J] + \beta\,\mathrm{CVaR}_\alpha(J)$, Eqs. (1.48)–(1.49), $\alpha = 0.95$, $\beta = 0.5$ | `src/s1_5_stochastic.py` (`cvar`) |
-| CCO | $\Pr\{g(x,\xi) \le 0\} \ge 1-\delta$, Eq. (1.46), in the CVaR form (1.47) and (1.63), $\delta = 0.05$ | `src/s1_5_stochastic.py` (`cc`) |
-| DRO | Eq. (1.23) over the scenario support, dual form (1.64) | `src/s1_5_dro.py` (`dro`) |
+| CCO | $\Pr\{g(x,\xi) \le 0\} \ge 1-\delta$, Eq. (1.46), in the CVaR form (1.47) applied to the scenario SOC envelopes (Section 1.7.2), $\delta = 0.05$ | `src/s1_5_stochastic.py` (`cc`) |
+| DRO | Eq. (1.23) over the scenario support, finite-support Wasserstein dual (Section 1.7.2) | `src/s1_5_dro.py` (`dro`) |
 | RO | budgeted set, predetermined recourse, Eq. (1.50) | `src/s1_5_robust.py` (`robust`, `ldr=False`) |
 | ARO | two-stage RO (1.51) with the affine rule (1.52) | `src/s1_5_robust.py` (`robust`, `ldr=True`) |
 
@@ -72,7 +72,7 @@ the budgeted set.
 
 ## 1.6 Robust MPC
 
-RMPC, Eq. (1.56), solves the ARO model every 15 min from the measured state to 24:00 with the latest hourly forecast.
+RMPC, Eq. (1.55), solves the ARO model every 15 min from the measured state to 24:00 with the latest hourly forecast.
 The budget is $\Gamma_k = \gamma N_p$ over the $N_p$ remaining intervals, and the same terminal treatment (soft band at
 24:00 and a linear value $v_E$ of the stored energy) is used in every planning model.
 
@@ -80,4 +80,4 @@ The budget is $\Gamma_k = \gamma N_p$ over the $N_p$ remaining intervals, and th
 |---|---|
 | receding horizon, shrinking to 24:00 | `src/s1_6_rmpc.py` |
 | deterministic MPC (RMPC with γ = 0) | `src/s1_6_rmpc.py` with `gamma = 0` (`DMPC`) |
-| cumulative budgets $\Gamma(i)$ by lead time, Eq. (1.58) (set cum95) | `MethodSpec.gamma_prefix` in `src/s1_4_milp_core.py::_robust_layer` |
+| cumulative budgets $\Gamma(i)$ by lead time, Eq. (1.57) (set cum95) | `MethodSpec.gamma_prefix` in `src/s1_4_milp_core.py::_robust_layer` |

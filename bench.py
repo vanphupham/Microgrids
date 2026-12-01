@@ -3,7 +3,7 @@
 
     python bench.py check          # Python packages, Gurobi licence, data
     python bench.py results        # every table and figure of Section 1.8 from the stored results (no solver)
-    python bench.py prepare        # forecasts, residuals, and 95 % bounds from data/raw (Sections 1.7.2-1.7.3)
+    python bench.py prepare        # forecasts, residuals, and 95 % bounds from data/raw (Sections 1.7.1-1.7.3)
     python bench.py methods        # method codes
     python bench.py day --scenario S9 --date 2017-09-05 --methods DET,RO-2S@0.5,RMPC@0.5
     python bench.py evaluate --methods DET,DMPC,RO-2S@0.5 --n 30 [--kappa 1.5]

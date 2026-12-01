@@ -1,4 +1,4 @@
-"""Section 1.7.7: per-day metrics of a simulated day (Eqs. 1.66-1.70) and paired statistics."""
+"""Section 1.7.2: per-day metrics of a simulated day and paired statistics."""
 from __future__ import annotations
 
 import numpy as np
@@ -25,7 +25,7 @@ def day_metrics(r: DayResult, P: Params, plan_time: float | None = None) -> dict
     res_av = float(a["res"].sum() * dt)
     thr = float(np.abs(a["pb"]).sum() * dt)
     socs = np.concatenate([a["soc"], [soc_final]])
-    # cost = C_op (1.66) + terminal-energy correction = C_op_adj (1.67)
+    # cost = C_op + terminal-energy correction = C_op_adj
     out = {
         "label": r.label, "method": r.method, **{k: v for k, v in r.meta.items() if not k.startswith("_")},
         **comp, "cost_raw": raw, "cost_terminal_adj": adj, "cost": raw + adj,

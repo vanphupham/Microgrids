@@ -1,4 +1,4 @@
-"""Section 1.7.2: data audit, cleaning, scaling, 15-min disaggregation, and chronological split."""
+"""Section 1.7.1: data audit, cleaning, scaling, 15-min disaggregation, and chronological split."""
 from __future__ import annotations
 
 import json

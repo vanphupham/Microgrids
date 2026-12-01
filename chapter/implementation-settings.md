@@ -1,6 +1,6 @@
 # Implementation settings of the benchmark
 
-This document completes Section 1.7 of the chapter *Uncertainty Modeling and Robust Control in Microgrid Operation*. Together with Tables 1.5–1.9 of the chapter, it specifies the benchmark completely. The frozen machine-readable configuration is `results/guide/config/config_frozen.yaml`.
+This document completes Section 1.7 of the chapter *Uncertainty Modeling and Robust Control in Microgrid Operation*. Together with Tables 1.4–1.8 of the chapter, it specifies the benchmark completely. The frozen machine-readable configuration is `results/guide/config/config_frozen.yaml`.
 
 ## Data and forecasts
 
@@ -24,7 +24,7 @@ This document completes Section 1.7 of the chapter *Uncertainty Modeling and Rob
 | DRO radius | θ = 0.705 in the scenario metric (root-mean-square distance of the standardized deviation trajectories). It is the mean distance from the residual trajectories of 44 validation days (every fifth day) to the nearest of 30 design scenarios built from 500 samples. |
 | Robust layer | Net-load bounds only. Single-interval limits protected against min(Γ,1)·Δ. SOC limits protected over every prefix of the horizon. Worst-case recourse cost by linear-programming duality. A small expected-recourse term (weight 0.1) and a tie-break toward the default recourse (weight 0.01) remove degenerate solutions. |
 | Trajectory-level sets (revision) | box95: bounds × 1.758 (95% quantile of the daily maximum of the normalized error on the calibration days), Γ = T. cum95: bounds × 2.160 (97.5% quantile) and cumulative budgets Γ(i) = empirical 0.986-quantile of the cumulative normalized error, which gives 95% joint coverage on the calibration days and Γ(T) = 0.44 T. The values are stored in `results/guide/config/revision_sets.json` and produced by `scripts/s1_7_8_run_additional.py --stage calibrate`. |
-| Soft constraints | Terminal band, SOC lower limit, and daily DR neutrality are softened in the plan with the penalties of Table 1.7. Every planning objective contains the terminal value v_E·E_B·SOC_T. |
+| Soft constraints | Terminal band, SOC lower limit, and daily DR neutrality are softened in the plan with the penalties of Table 1.6. Every planning objective contains the terminal value v_E·E_B·SOC_T. |
 
 ## Evaluation and solver
 

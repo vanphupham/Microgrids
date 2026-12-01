@@ -1,4 +1,4 @@
-"""Section 1.7.7: re-run of the campaign runs affected by the real-time controller fix of 15 October 2026."""
+"""Section 1.7.2: re-run of the campaign runs affected by the real-time controller fix of 15 October 2026."""
 from __future__ import annotations
 
 import argparse

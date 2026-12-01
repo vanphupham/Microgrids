@@ -2,7 +2,7 @@
 
 Companion material for **"Uncertainty Modeling and Robust Control in Microgrid Operation"**. Each page follows the
 chapter and points to the code and the stored results. Equation, table, figure, and section numbers are those of the
-chapter (version of November 2026).
+chapter (version of December 2026).
 
 | Chapter | Content | Page | Code |
 |---|---|---|---|
@@ -12,7 +12,7 @@ chapter (version of November 2026).
 | 1.5 | SO, CCO, CVaR, RO, ARO, DRO | [models.md](models.md#15-decision-strategies) | `src/s1_5_*.py` |
 | 1.6 | robust MPC | [models.md](models.md#16-robust-mpc) | `src/s1_6_rmpc.py` |
 | 1.7 | benchmark system, data, scenarios, methods, metrics, additional experiments | [benchmark.md](benchmark.md) | `config/`, `src/s1_7_*.py`, `scripts/s1_7_*.py` |
-| 1.7.9 | implementation settings | [implementation-settings.md](implementation-settings.md) | |
+| 1.7.3 | solver and implementation settings | [implementation-settings.md](implementation-settings.md) | |
 | 1.8 | all result tables and figures | [results.md](results.md) | `scripts/s1_8_*.py`, `analysis/` |
 
 Method names of the chapter and codes of the package:

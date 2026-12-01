@@ -1,4 +1,4 @@
-"""Section 1.7.6: plant and common real-time controller, identical for every EMS method."""
+"""Section 1.7.2: plant and common real-time controller, identical for every EMS method."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -152,7 +152,7 @@ def rtc_step(dec: dict, act: dict, fc: dict, st: PlantState, P: Params, B: Actua
                 r = min(e, Ld - shed)
                 shed += max(r, 0.0)
                 e -= max(r, 0.0)
-    # remaining surplus, in this order: BESS charging, generator, curtailment, cancelled DR reduction, dump load (1.65)
+    # remaining surplus, in this order: BESS charging, generator, curtailment, cancelled DR reduction, dump load
     elif G < gmin - TOL:
         if g_on:
             ev["grid_exp"] = True

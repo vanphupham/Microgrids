@@ -49,7 +49,7 @@ def weights(d: np.ndarray, r: np.ndarray, how: str, rng: np.random.Generator) ->
 
 
 def clustered(tm: pd.DataFrame, rm: pd.DataFrame) -> pd.DataFrame:
-    # Table 1.14
+    # Table 1.13
     t = tm[(tm.scenario == "TEST") & (tm.kappa == 1.0)]
     src = rm[(rm.scenario == "TEST")][["traj", "case_day", "case_rday"]].drop_duplicates("traj").set_index("traj")
     piv = {c: t.pivot(index="traj", columns="method", values=c) for c in ("C_op_adj", "shed_event")}
@@ -91,7 +91,7 @@ def wilson(k: int, n: int, z: float = norm.ppf(0.975)) -> tuple[float, float]:
 
 
 def stress_shed(tm: pd.DataFrame) -> pd.DataFrame:
-    # Table 1.22
+    # Table 1.21
     s = tm[tm.scenario.str.match(r"^S\d")]
     rows = []
     for (sc, m), g in s.groupby(["scenario", "method"]):

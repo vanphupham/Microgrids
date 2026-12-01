@@ -1,4 +1,4 @@
-"""Section 1.7.6: checks V1-V7 of the MILP core and the real-time controller (needs the dataset and Gurobi)."""
+"""Section 1.7.2: checks V1-V7 of the MILP core and the real-time controller (needs the dataset and Gurobi)."""
 from __future__ import annotations
 
 import copy

@@ -1,4 +1,4 @@
-"""Sections 1.7.4-1.7.5: day cases, Monte Carlo test trajectories, design scenarios, and stress cases S1-S10."""
+"""Section 1.7.1: day cases, Monte Carlo test trajectories, design scenarios, and stress cases S1-S10."""
 from __future__ import annotations
 
 import json
@@ -244,7 +244,7 @@ class DataBundle:
         E = self.da_residuals()
         band = self.central_band()
         s = self.season_day[day]
-        # base: realized residual of the day clipped to the calibration inter-quartile band, then the stress of Table 1.7
+        # base: realized residual of the day clipped to the calibration inter-quartile band, then the stress of Table 1.6
         base = {v: np.clip(E[v][day], band[v][0, s], band[v][1, s]) for v in VARS}
         e = {v: base[v].copy() for v in VARS}
         grid = np.ones(96)

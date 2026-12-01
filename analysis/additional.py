@@ -1,4 +1,4 @@
-"""Sections 1.8.5, 1.8.7, 1.8.9: tables and figures of the additional experiments (1.7.8) from the run logs."""
+"""Sections 1.8.5, 1.8.7, 1.8.9: tables and figures of the additional experiments (1.7.3) from the run logs."""
 from __future__ import annotations
 
 import argparse
@@ -104,7 +104,7 @@ def paired(tm: pd.DataFrame, m: str, b: str, col: str, scale: float = 1.0, two_w
 
 
 def part_cal() -> None:
-    # Table 1.17 and Fig. 1.11
+    # Table 1.16 and Fig. 1.11
     sets = json.load(open(GA.ROOT / "config" / "revision_sets.json"))
     cov = {"marg0.50": 100 * sets["marginal_bounds_test_coverage"]["gamma0.50"],
            "marg1.00": 100 * sets["marginal_bounds_test_coverage"]["gamma1.00"],
@@ -185,7 +185,7 @@ def fig_cal(out: pd.DataFrame) -> None:
 
 
 def part_real() -> None:
-    # Table 1.15
+    # Table 1.14
     tm = tm_of("rev_real")
     ms = GA.sort_methods(set(tm.method))
     rows = [summary(tm, m) for m in ms]
@@ -208,7 +208,7 @@ SENS_GROUPS = {"VOLL (USD/kWh)": ("voll", {"voll=2": 2, "": 5, "voll=10": 10, "v
 
 
 def part_sens() -> None:
-    # Tables 1.19-1.20 and Fig. 1.14
+    # Tables 1.18-1.19 and Fig. 1.14
     sens = tm_of("rev_sens_")
     keep = set(sens.traj)
     base = base_tm()

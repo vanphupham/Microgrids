@@ -38,29 +38,28 @@ Conda: `conda env create -f env/environment.yml && conda activate microgrids`.
 
 ## Chapter section → file
 
+File names keep the order of the chapter. The prefixes `s1_7_2` to `s1_7_7` follow an earlier, longer version of
+Section 1.7 and now all belong to Sections 1.7.1–1.7.2 of the published chapter.
+
 | Section | File | Tables / figures |
 |---|---|---|
-| 1.4 MILP formulation | `src/s1_4_milp_core.py` | Eqs. (1.26)–(1.44) |
-| 1.5 decision strategies | `src/s1_5_deterministic.py` (PF, DET), `src/s1_5_stochastic.py` (SO, CCO, CVaR), `src/s1_5_robust.py` (RO, ARO), `src/s1_5_dro.py` (DRO) | Table 1.8 |
+| 1.4 MILP formulation | `src/s1_4_milp_core.py` | Eqs. (1.24)–(1.44) |
+| 1.5 decision strategies | `src/s1_5_deterministic.py` (PF, DET), `src/s1_5_stochastic.py` (SO, CCO, CVaR), `src/s1_5_robust.py` (RO, ARO), `src/s1_5_dro.py` (DRO) | Table 1.7 |
 | 1.6 robust MPC | `src/s1_6_rmpc.py` (RMPC, MPC) | |
-| 1.7.1 benchmark system | `src/s1_7_1_config.py`, `config/*.yaml` | Tables 1.5–1.6 |
-| 1.7.2 dataset and preprocessing | `src/s1_7_2_data.py`, `scripts/s1_7_2_prepare_data.py` | |
-| 1.7.3 forecast and uncertainty calibration | `src/s1_7_3_forecast.py`, `src/s1_7_3_calibration.py` | Eqs. (1.61)–(1.62) |
-| 1.7.4–1.7.5 scenarios, stress cases | `src/s1_7_4_scenarios.py`, `config/scenarios.yaml` | Table 1.7 |
-| 1.7.6 compared methods, real-time controller | `src/s1_7_6_inputs.py`, `src/s1_7_6_realtime_controller.py`, `scripts/s1_7_6_verify_model.py` | Table 1.8 |
-| 1.7.7 metrics, main campaign | `src/s1_7_7_metrics.py`, `analysis/ems_results.py`, `scripts/s1_7_7_run_campaign.py` | Table 1.9 |
-| 1.7.8 additional experiments | `scripts/s1_7_8_run_additional.py` | |
-| 1.8.1 coverage | `scripts/s1_8_01_coverage.py` | Table 1.10, Fig. 1.8 |
-| 1.8.2 out-of-sample performance | `scripts/s1_8_02_out_of_sample.py` | Tables 1.11–1.12, Fig. 1.9 |
-| 1.8.3 value of feedback and robustness | `scripts/s1_8_03_feedback_robustness.py` | Table 1.13 |
-| 1.8.4 resampling scheme | `scripts/s1_8_04_resampling.py` | Table 1.14 |
-| 1.8.5 historical test days | `scripts/s1_8_05_historical_days.py` | Table 1.15 |
-| 1.8.6 price of robustness | `scripts/s1_8_06_price_of_robustness.py` | Table 1.16, Fig. 1.10 |
-| 1.8.7 trajectory-level calibration | `scripts/s1_8_07_trajectory_calibration.py` | Table 1.17, Fig. 1.11 |
-| 1.8.8 forecast-error scale κ | `scripts/s1_8_08_error_scale.py` | Table 1.18, Figs. 1.12–1.13 |
-| 1.8.9 system and method parameters | `scripts/s1_8_09_parameters.py` | Tables 1.19–1.20, Fig. 1.14 |
-| 1.8.10 stress scenarios | `scripts/s1_8_10_stress.py` | Tables 1.21–1.23, Figs. 1.15–1.16 |
-| 1.8.11 computation | `scripts/s1_8_11_computation.py` | Table 1.24, Fig. 1.17 |
+| 1.7.1 system, data, and uncertainty | `src/s1_7_1_config.py`, `config/*.yaml`, `src/s1_7_2_data.py`, `scripts/s1_7_2_prepare_data.py`, `src/s1_7_3_forecast.py`, `src/s1_7_3_calibration.py`, `src/s1_7_4_scenarios.py`, `config/scenarios.yaml` | Tables 1.4–1.6 |
+| 1.7.2 compared methods and evaluation | `src/s1_7_6_inputs.py`, `src/s1_7_6_realtime_controller.py`, `scripts/s1_7_6_verify_model.py`, `src/s1_7_7_metrics.py`, `analysis/ems_results.py`, `scripts/s1_7_7_run_campaign.py` | Tables 1.7–1.8, Fig. 1.7 |
+| 1.7.3 additional experiments | `scripts/s1_7_8_run_additional.py` | |
+| 1.8.1 coverage | `scripts/s1_8_01_coverage.py` | Table 1.9, Fig. 1.8 |
+| 1.8.2 out-of-sample performance | `scripts/s1_8_02_out_of_sample.py` | Tables 1.10–1.11, Fig. 1.9 |
+| 1.8.3 value of feedback and robustness | `scripts/s1_8_03_feedback_robustness.py` | Table 1.12 |
+| 1.8.4 resampling scheme | `scripts/s1_8_04_resampling.py` | Table 1.13 |
+| 1.8.5 historical test days | `scripts/s1_8_05_historical_days.py` | Table 1.14 |
+| 1.8.6 price of robustness | `scripts/s1_8_06_price_of_robustness.py` | Table 1.15, Fig. 1.10 |
+| 1.8.7 trajectory-level calibration | `scripts/s1_8_07_trajectory_calibration.py` | Table 1.16, Fig. 1.11 |
+| 1.8.8 forecast-error scale κ | `scripts/s1_8_08_error_scale.py` | Table 1.17, Figs. 1.12–1.13 |
+| 1.8.9 system and method parameters | `scripts/s1_8_09_parameters.py` | Tables 1.18–1.19, Fig. 1.14 |
+| 1.8.10 stress scenarios | `scripts/s1_8_10_stress.py` | Tables 1.20–1.22, Figs. 1.15–1.16 |
+| 1.8.11 computation | `scripts/s1_8_11_computation.py` | Table 1.23, Fig. 1.17 |
 
 Other folders: `analysis/` (statistics, table and figure code used by the scripts), `src/runner.py` and `src/api.py`
 (experiment engine and reader API), `results/guide/` (stored results: per-trajectory metrics, tables, figures
@@ -72,7 +71,7 @@ Other folders: `analysis/` (statistics, table and figure code used by the script
 **Tables and figures of Section 1.8** (fresh clone, no solver, no dataset):
 
 ```bash
-python scripts/s1_8_02_out_of_sample.py   # prints Tables 1.11-1.12, redraws results/guide/figures/Figure_1.9.png
+python scripts/s1_8_02_out_of_sample.py   # prints Tables 1.10-1.11, redraws results/guide/figures/Figure_1.9.png
 python bench.py results                   # all eleven s1_8 scripts
 ```
 
@@ -99,7 +98,7 @@ A custom EMS method is a function `(case, bundle, P) -> schedule`; see `examples
 
 ```bash
 python bench.py reproduce --yes                          # scripts/s1_7_7_run_campaign.py --stage all, then the analysis
-python scripts/s1_7_8_run_additional.py --stage all      # additional experiments of Section 1.7.8
+python scripts/s1_7_8_run_additional.py --stage all      # additional experiments of Section 1.7.3
 python bench.py analyze                                  # rebuild results/guide from the run logs (scripts/s1_8_rebuild_from_logs.py)
 ```
 

@@ -1,4 +1,4 @@
-"""Sections 1.7.4-1.7.7: simulations of the main campaign (stages freeze, val, select, test, stress, kappa, secondary, timing)."""
+"""Sections 1.7.1-1.7.2: simulations of the main campaign (stages freeze, val, select, test, stress, kappa, secondary, timing)."""
 from __future__ import annotations
 
 import argparse

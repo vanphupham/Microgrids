@@ -1,4 +1,4 @@
-"""Section 1.7.3: forecast residuals (1.61) and the 95 % bounds Delta_h (1.62) of the calibration period."""
+"""Section 1.7.1: forecast residuals and the 95 % bounds Delta_h of the calibration period."""
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""Tests of the reader API (src/api.py); the day test reproduces Table 1.23."""
+"""Tests of the reader API (src/api.py); the day test reproduces Table 1.22."""
 import math
 
 from src import api

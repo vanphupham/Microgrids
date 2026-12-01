@@ -83,7 +83,7 @@ def case(scenario: str = "REAL", date: str = "2017-09-05", island: tuple[int, in
 
 
 def test_trajectories(n: int = 50, seed: int = 1, kappa: float = 1.0, pool: str = "test") -> list[dict]:
-    """Out-of-sample Monte Carlo trajectories of Section 1.7.4 (seed 1 = the chapter's test set)."""
+    """Out-of-sample Monte Carlo trajectories of Section 1.7.1 (seed 1 = the chapter's test set)."""
     from scripts.s1_7_7_run_campaign import mc_cases
     scen = "TEST" if pool == "test" else "VAL"
     base = seed * 100000 if pool == "test" else 0

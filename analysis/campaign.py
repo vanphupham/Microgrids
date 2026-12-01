@@ -59,7 +59,7 @@ def load(prefix: str, table: str = "dispatch_long", base_only: bool = False) -> 
 
 
 def traj_metrics_ext(df: pd.DataFrame, run_metrics: pd.DataFrame | None = None) -> pd.DataFrame:
-    # trajectory metrics (1.66)-(1.70) plus C_spill (dump load, part of C_op), C_op_adj (1.67), and the override flag
+    # trajectory metrics of Section 1.7.2 plus C_spill (dump load, part of C_op), C_op_adj, and the override flag
     cfg = cfg_dict()
     tm = R.traj_metrics(df, cfg)
     g = df.groupby(R.KEY, sort=False)
@@ -223,7 +223,7 @@ def export_data() -> dict:
 
 
 def coverage(test: pd.DataFrame) -> dict:
-    # Table 1.10: marginal and joint coverage of the calibrated bounds on the test residuals
+    # Table 1.9: marginal and joint coverage of the calibrated bounds on the test residuals
     z = np.where(test.Delta > 0, test.e / test.Delta.where(test.Delta > 0, 1.0), np.where(test.e.abs() <= 1e-9, 0.0, np.inf))
     res = test.assign(e=z)[["issue_time", "q", "h", "e"]]
     unit = res[["q", "h"]].drop_duplicates().assign(Delta=1.0)

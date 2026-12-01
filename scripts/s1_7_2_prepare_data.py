@@ -1,4 +1,4 @@
-"""Sections 1.7.2-1.7.3: prepare the data, fit the forecaster, and calibrate the 95 % bounds (needs the dataset)."""
+"""Sections 1.7.1-1.7.3: prepare the data, fit the forecaster, and calibrate the 95 % bounds (needs the dataset)."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-"""Section 1.7.8: additional experiments (trajectory-level sets, historical days, sensitivity, repair of interrupted runs)."""
+"""Section 1.7.3: additional experiments (trajectory-level sets, historical days, sensitivity, repair of interrupted runs)."""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ SENS_BASE = [("ORACLE", None), ("DET", None), ("SO", None), ("RO-2S", 0.5), ("DM
 
 
 def residual_matrix(split: str) -> np.ndarray:
-    # normalized absolute day-ahead net-load residuals z[d, h] = |e| / Delta_h (input of box95 and cum95, Eqs. 1.72-1.73)
+    # normalized absolute day-ahead net-load residuals z[d, h] = |e| / Delta_h (input of box95 and cum95, Section 1.7.3)
     b = bundle()
     rows = []
     for d in range(8, b.n_days):

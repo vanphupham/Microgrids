@@ -1,4 +1,4 @@
-"""Section 1.7.1: benchmark system configuration (config/*.yaml) and the parameter set of Tables 1.5-1.6."""
+"""Section 1.7.1: benchmark system configuration (config/*.yaml) and the parameter set of Tables 1.4-1.5."""
 from __future__ import annotations
 
 import copy

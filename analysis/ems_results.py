@@ -1,4 +1,4 @@
-"""Sections 1.7.7-1.8: quality checks, trajectory metrics, and bootstrap statistics of the simulated days."""
+"""Sections 1.7.2-1.8: quality checks, trajectory metrics, and bootstrap statistics of the simulated days."""
 import re
 
 import numpy as np
@@ -68,7 +68,7 @@ def qa_pairing(df, cfg):
 
 
 def hard_violations(df, cfg):
-    # hard limit violations behind r_viol (1.69); load shedding is a permitted recourse, not a violation
+    # hard limit violations behind r_viol (Section 1.7.2); load shedding is a permitted recourse, not a violation
     tol, tol_soc = cfg["tol_kW"], cfg["tol_soc"]
     v = pd.DataFrame(index=df.index)
     v["soc"] = (df.SOC_next < cfg["SOC_min"] - tol_soc) | (df.SOC_next > cfg["SOC_max"] + tol_soc)
@@ -82,7 +82,7 @@ def hard_violations(df, cfg):
 
 
 def traj_metrics(df, cfg):
-    # one row per trajectory: C_op (1.66), ENS and shedding flag (1.68), violation flag (1.69), E_curt, E_through (1.70)
+    # one row per trajectory: C_op, ENS and shedding flag, violation flag, E_curt, E_through (Section 1.7.2)
     dt = cfg["dt_h"]
     parts = []
     for s, d in df.groupby("scenario", sort=False):
@@ -118,7 +118,7 @@ def cvar(x, alpha=0.95):
 
 
 def aggregate(tm, alpha=0.95):
-    # Tables 1.11-1.12: aggregation per (method, scenario, kappa)
+    # Tables 1.10-1.11: aggregation per (method, scenario, kappa)
     rows = []
     for (m, s, k), d in tm.groupby(["method", "scenario", "kappa"], sort=False):
         rows.append({
@@ -139,7 +139,7 @@ def aggregate(tm, alpha=0.95):
 
 
 def solve_time_stats(sl, T_update_s, margin=0.5, ok_status=("optimal",)):
-    # Table 1.24: solve-time statistics and the online deadline (1.71); the stored column keeps its old name "meets_(1.53)"
+    # Table 1.23: solve-time statistics and the 450-s online deadline; the stored column keeps its old name "meets_(1.53)"
     rows = []
     for (m, s), d in sl.groupby(["method", "scenario"], sort=False):
         rows.append({
@@ -154,7 +154,7 @@ def solve_time_stats(sl, T_update_s, margin=0.5, ok_status=("optimal",)):
 
 
 def paired_diff(tm, scenario, kappa, method, baseline, col="C_op", B=2000, seed=0):
-    # Table 1.13: method - baseline on identical trajectories, percentile bootstrap CI
+    # Table 1.12: method - baseline on identical trajectories, percentile bootstrap CI
     sub = tm[(tm.scenario == scenario) & (tm.kappa == kappa)]
     p = sub.pivot(index="traj", columns="method", values=col)
     d = (p[method] - p[baseline]).dropna().to_numpy()
@@ -180,7 +180,7 @@ def mean_ci_by(tm, by, col, B=1000, seed=0):
 
 
 def coverage_tables(res, Delta, Gamma=None):
-    # Table 1.10: marginal coverage per (q, h) of the residuals (1.61) by the bounds (1.62), joint daily coverage of
+    # Table 1.9: marginal coverage per (q, h) of the residuals by the 95 % bounds (Section 1.7.1), joint daily coverage of
     # the box and, with Gamma, of a budgeted set applied interval by interval
     r = res.merge(Delta, on=["q", "h"])
     r["z"] = r.e.abs() / r.Delta

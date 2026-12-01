@@ -1,4 +1,4 @@
-"""Section 1.7.3: ridge-regression forecaster, issued at 00:00 (day-ahead) and at every hour (rolling)."""
+"""Section 1.7.1: ridge-regression forecaster, issued at 00:00 (day-ahead) and at every hour (rolling)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -213,7 +213,7 @@ class Forecaster:
         return out
 
     def _fast_downscale(self, var: str, last_actual: np.ndarray, FH: np.ndarray) -> np.ndarray:
-        # same mean-preserving disaggregation as the data (Section 1.7.2), anchored at the last hourly actual
+        # same mean-preserving disaggregation as the data (Section 1.7.1), anchored at the last hourly actual
         if var == "price":
             return np.repeat(FH, QPH, axis=1)
         hi = {"pv": self.pv_cap, "wind": self.wind_cap}.get(var, np.inf)
@@ -250,7 +250,7 @@ def forecast_at(F15h: np.ndarray, k: int, n_steps: int) -> np.ndarray:
 
 
 def residual_by_target(F15h: np.ndarray, y15: np.ndarray, h: int) -> np.ndarray:
-    # residual (1.61) at lead h: e_h[j] = y[j] - forecast issued at k = j - h + 1
+    # forecast residual at lead h: e_h[j] = y[j] - forecast issued at k = j - h + 1
     N = len(y15)
     j = np.arange(N)
     k = j - h + 1
