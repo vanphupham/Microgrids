@@ -59,7 +59,9 @@ The code was tested with Python 3.13 and [Gurobi](https://www.gurobi.com) 13. A 
 │   ├── site1/
 │   └── site2/
 ├── data/
-│   └── README.md
+│   ├── README.md
+│   ├── site1/raw/historical_data.csv
+│   └── site2/raw/historical_data.csv
 ├── scripts/
 │   ├── prepare_raw_site2.py
 │   ├── prepare_data.py
@@ -76,9 +78,21 @@ The code was tested with Python 3.13 and [Gurobi](https://www.gurobi.com) 13. A 
 ```
 
 
+## Data sources
+
+| Site | Data | Source |
+|---|---|---|
+| 1 | Hourly load, PV, wind, price, and weather, 2015-2017 | [Huy et al., Journal of Energy Storage, 2024](https://doi.org/10.1016/j.est.2024.111506) |
+| 2 | Measured 15-min load and PV of the UC San Diego campus, 2015-2018 | [Silwal et al., Journal of Renewable and Sustainable Energy, 2021](https://doi.org/10.1063/5.0038650), [UCSD-Microgrid-Database](https://github.com/sushilsilwal3/UCSD-Microgrid-Database) |
+| 2 | Hourly day-ahead price of the California market (CAISO) | [Brown and O'Sullivan, Zenodo, 2019](https://doi.org/10.5281/zenodo.3562896) |
+| 2 | Hourly irradiance and temperature | [ERA5, Copernicus Climate Change Service](https://doi.org/10.24381/cds.adbb2d47), through [Open-Meteo](https://open-meteo.com) |
+
+The data of Site 2 were merged and scaled for the simulations. Please cite the original sources when you use the data. More details are in [data/README.md](data/README.md).
+
+
 ## How to run
 
-The input data are not distributed. Save the hourly or 15-min data of a site as `data/site1/raw/historical_data.csv` or `data/site2/raw/historical_data.csv`, following [data/README.md](data/README.md). The parameters of each site are in [config/](config).
+The input data of both sites are in [data/](data); the columns are described in [data/README.md](data/README.md). The parameters of each site are in [config/](config).
 
 ### Data preparation
 

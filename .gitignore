@@ -1,5 +1,9 @@
 data/*
 !data/README.md
+!data/site1/
+!data/site2/
+data/site*/*
+!data/site*/raw/
 results_reproduced/
 __pycache__/
 *.pyc
