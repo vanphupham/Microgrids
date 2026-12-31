@@ -10,4 +10,3 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - run: python -m pytest -rs
-      - run: python scripts/s1_8_results.py

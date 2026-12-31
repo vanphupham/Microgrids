@@ -1,4 +1,4 @@
-"""Experiment engine of Section 1.8: strategies, planning, and simulation of one trajectory."""
+"""Experiment engine: strategies, planning, and simulation of one trajectory."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ from .s1_5_deterministic import plan_deterministic, plan_oracle
 from .s1_5_robust import plan_robust
 from .s1_5_stochastic import plan_stochastic
 from .s1_6_rmpc import RMPC
-from .s1_8_config import CONFIG_DIR, RESULTS_DIR
+from .s1_8_config import CONFIG_DIR, DATA_DIR
 from .s1_8_metrics import day_metrics
 from .s1_8_realtime_controller import OpenLoop, simulate_day
 
@@ -35,7 +35,7 @@ def strategy(name: str, gamma: float | None = None, **options) -> dict:
 
 def uncertainty_sets() -> dict:
     if not _SETS:
-        with open(RESULTS_DIR / "uncertainty_sets.json") as fh:
+        with open(DATA_DIR / "uncertainty_sets.json") as fh:
             _SETS.update(json.load(fh)["sets"])
     return _SETS
 

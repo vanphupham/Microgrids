@@ -1,4 +1,4 @@
-"""Section 1.8.1: per-day metrics of a simulated day and paired statistics."""
+"""Per-day metrics of a simulated day and paired statistics."""
 from __future__ import annotations
 
 import numpy as np

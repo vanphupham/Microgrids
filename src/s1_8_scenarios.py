@@ -1,4 +1,4 @@
-"""Section 1.8.1: day cases, Monte Carlo test trajectories, and design scenarios."""
+"""Day cases, Monte Carlo test trajectories, and design scenarios."""
 from __future__ import annotations
 
 import json

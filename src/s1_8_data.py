@@ -1,4 +1,4 @@
-"""Section 1.8.1: data audit, cleaning, scaling, 15-min disaggregation, and chronological split."""
+"""Data audit, cleaning, scaling, 15-min disaggregation, and chronological split."""
 from __future__ import annotations
 
 import json
@@ -38,7 +38,7 @@ def load_raw(cfg: Cfg) -> pd.DataFrame:
 
 
 def _per_hour(cfg: Cfg) -> int:
-    # raw samples per hour: 1 for the hourly chapter data, 4 for a site measured at native 15-min resolution
+    # raw samples per hour: 1 for the hourly data, 4 for a site measured at native 15-min resolution
     return max(1, int(60 // int(cfg.system.data.raw_resolution_minutes)))
 
 

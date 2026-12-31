@@ -1,4 +1,4 @@
-"""Section 1.8.1: perfect-forecast reference PF and deterministic day-ahead EMS DET."""
+"""Perfect-forecast reference PF and deterministic day-ahead EMS DET."""
 from __future__ import annotations
 
 from .s1_4_milp_core import MethodSpec, solve_ems

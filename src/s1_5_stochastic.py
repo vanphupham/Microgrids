@@ -1,4 +1,4 @@
-"""Section 1.5: two-stage stochastic day-ahead EMS (SO) on the design scenarios."""
+"""Two-stage stochastic day-ahead EMS (SO) on the design scenarios."""
 from __future__ import annotations
 
 from .s1_4_milp_core import MethodSpec, solve_ems

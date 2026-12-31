@@ -1,8 +1,6 @@
-# normalized budgets gamma of the main comparison (Table 1.10, Fig. 1.24)
-# RO and ARO: lowest mean cost on the validation trajectories (results/site1/budget_selection.csv)
-# RMPC: 0.50 at both sites; the validation selected 0 at this site, which is MPC
+# normalized budgets gamma of the main comparison
 RO: 0.50
 ARO: 0.50
 RMPC: 0.50
-# system sensitivity (Table 1.11)
+# budgets of the system sensitivity
 sensitivity: {ARO: 0.50, RMPC: 0.50}

@@ -1,4 +1,4 @@
-"""Section 1.8.1: 15-min data, forecasts, 95 % bounds, and trajectory-level sets of one site (needs its dataset, no solver).
+"""15-min data, forecasts, 95 % bounds, and trajectory-level sets of one site (needs its dataset, no solver).
 
     MICROGRID_SITE=2 python scripts/prepare_data.py
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import s1_8_data as data
 from src.runner import bundle
 from src.s1_8_calibration import calibrate, residual_arrays
-from src.s1_8_config import DATA_DIR, RESULTS_DIR, SITE, load_config
+from src.s1_8_config import DATA_DIR, SITE, load_config
 from src.s1_8_forecast import Forecaster
 from src.s1_8_joint_sets import calibrate_all
 
@@ -52,8 +52,7 @@ def main() -> None:
     (_, zc), (err, zt) = net_load_errors("train"), net_load_errors("test")
     res = calibrate_all(zc, zt, levels=(0.90,))
     res["test_mean_net_load_error_kw"] = float(err.mean())
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_DIR / "uncertainty_sets.json", "w") as fh:
+    with open(DATA_DIR / "uncertainty_sets.json", "w") as fh:
         json.dump(res, fh, indent=1)
     print(f"mean net-load forecast error of the test days: {err.mean():.1f} kW")
     for k, v in res["sets"].items():

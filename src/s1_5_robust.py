@@ -1,4 +1,4 @@
-"""Section 1.5: budgeted robust day-ahead EMS with predetermined (RO) or affine (ARO) recourse."""
+"""Budgeted robust day-ahead EMS with predetermined (RO) or affine (ARO) recourse."""
 from __future__ import annotations
 
 from .s1_4_milp_core import MethodSpec, solve_ems
@@ -15,7 +15,7 @@ def _scale(bound_scale):
 def plan_robust(case, bundle, P: Params, gamma: float = 0.5, horizon_dependent: bool = True,
                 price_robust: bool = False, solver=None, ldr: bool = True, bound_scale: float = 1.0,
                 gamma_prefix=None, elastic: bool = False, soc_set: dict | None = None):
-    # ldr=True: ARO, affine recourse (Eq. 1.57) optimised with the schedule;
+    # ldr=True: ARO, affine recourse optimised with the schedule;
     # ldr=False: RO, fixed recourse (PCC when connected, BESS when islanded)
     inp = day_ahead_input(case, bundle, P, horizon_dependent=horizon_dependent)
     spec = MethodSpec("robust", gamma=gamma, price_robust=price_robust, ldr=ldr, label="ARO" if ldr else "RO",

@@ -1,4 +1,4 @@
-"""Section 1.8.1: plant and common real-time controller, identical for every EMS method."""
+"""Plant and common real-time controller, identical for every EMS method."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

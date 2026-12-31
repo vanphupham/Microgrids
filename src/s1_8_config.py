@@ -1,4 +1,4 @@
-"""Section 1.8.1: configuration of the two sites (config/site1, config/site2) and the parameter set of Table 1.9."""
+"""Configuration of the two sites (config/site1, config/site2) and the parameter set."""
 from __future__ import annotations
 
 import copy
@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = os.environ.get("MICROGRID_SITE", "1")
 CONFIG_DIR = Path(ROOT / "config" / f"site{SITE}")
 DATA_DIR = Path(ROOT / "data" / f"site{SITE}")
-RESULTS_DIR = ROOT / "results" / f"site{SITE}"
 
 
 class Cfg(dict):

@@ -1,4 +1,4 @@
-"""Section 1.4: common MILP core of every EMS method, with the scenario and robust layers of Section 1.5."""
+"""Common MILP core of every EMS method, with the scenario and robust layers."""
 from __future__ import annotations
 
 import time
@@ -210,7 +210,7 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
                + P.c_deg * dt * (pch.sum() + pdis.sum()) + P.c_curt * dt * curt.sum()
                + P.c_dr * dt * drdn.sum() + P.voll * dt * shed.sum())
     penalties = big * E * slo.sum() + big * E * term_s.sum() + big * dr_s.sum()
-    terminal_value = -P.v_E * E * soc[T] if hasB else 0.0  # linear value of stored energy at 24:00 (Section 1.8.1)
+    terminal_value = -P.v_E * E * soc[T] if hasB else 0.0  # linear value of stored energy at 24:00
 
     alpha = None
     tie = 0.0
@@ -409,7 +409,7 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
 
 
 def _scenario_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v: dict, info: dict):
-    # scenario recourse under the participation policy: SO (Eq. 1.50)
+    # scenario recourse under the participation policy: SO
     T, dt = inp.T, P.dt
     a = v["alpha_used"]
     u, pdg, pch, pdis, pimp, pexp = v["u"], v["pdg"], v["pch"], v["pdis"], v["pimp"], v["pexp"]
@@ -464,7 +464,7 @@ def _scenario_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params,
 
 
 def nominal_plan_cost(s: Schedule, buy: np.ndarray, sell: np.ndarray, P: Params) -> float:
-    # planned cost C^plan: the schedule under the forecast, exact quadratic fuel cost, terminal correction (Section 1.8.1)
+    # planned cost C^plan: the schedule under the forecast, exact quadratic fuel cost, terminal correction
     dt = P.dt
     n = len(s.pdg)
     c = (P.dg_a * s.pdg ** 2 + P.dg_b * s.pdg + P.dg_c * s.u).sum() * dt

@@ -1,10 +1,10 @@
-"""Simulations of Section 1.8 (needs prepared data and a full Gurobi installation).
+"""Simulations (needs prepared data and a full Gurobi installation).
 
     MICROGRID_SITE=2 python scripts/run_experiments.py --stage test --workers 10 [--n 20]
 
-Stages: validation (budget selection), test (Table 1.10), kappa (Fig. 1.24), sensitivity (Table 1.11),
-joint_sets (Table 1.12), unannounced and minimal_controller (Section 1.8.5). One file per stage is written to
-results_reproduced/site<k>/, in the format of the stored results in results/site<k>/.
+Stages: validation (budget selection), test (main comparison), kappa (scale of the forecast errors), sensitivity (system
+parameters), joint_sets (trajectory-level uncertainty sets), unannounced (islanding without notice), and minimal_controller
+(real-time controller that only sheds and curtails). One file per stage is written to results_reproduced/site<k>/.
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ STAGES = ("validation", "test", "kappa", "sensitivity", "joint_sets", "unannounc
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", nargs="+", default=["test"], choices=STAGES + ("all",))
-    ap.add_argument("--n", type=int, default=None, help="number of trajectories (default: as in the chapter)")
+    ap.add_argument("--n", type=int, default=None, help="number of trajectories (default: 1000 for test, kappa, and unannounced, 200 for validation, 300 for the others)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--out", type=Path, default=ROOT / "results_reproduced")
     a = ap.parse_args()
