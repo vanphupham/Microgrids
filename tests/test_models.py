@@ -1,5 +1,4 @@
 """Correctness tests of the uncertainty sets, the robust layer, and the statistics (small problems, no dataset)."""
-import importlib.util
 from types import SimpleNamespace
 
 import numpy as np
@@ -9,7 +8,20 @@ from src.s1_8_joint_sets import bonferroni, calibrate_all, conformal_box, confor
 from src.s1_8_scenarios import grid_view
 from src.s1_8_metrics import holm
 
-needs_solver = pytest.mark.skipif(importlib.util.find_spec("gurobipy") is None, reason="needs gurobipy")
+
+def _full_solver() -> bool:
+    # the version of gurobipy installed by pip stops at 2000 variables and at small conic models
+    try:
+        import gurobipy as gp
+        with gp.Env(params={"OutputFlag": 0}) as env, gp.Model(env=env) as m:
+            m.addVars(2500)
+            m.optimize()
+        return True
+    except Exception:
+        return False
+
+
+needs_solver = pytest.mark.skipif(not _full_solver(), reason="needs a full Gurobi installation")
 
 
 def test_holm_matches_definition():
