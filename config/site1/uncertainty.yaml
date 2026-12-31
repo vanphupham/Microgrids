@@ -1,0 +1,13 @@
+calibration:
+  coverage: 0.95
+  coverage_levels: [0.90, 0.95, 0.99]
+  conditioning: [horizon, target_time_of_day, season]
+  tod_pooling_steps: 4
+  monotone_in_horizon: true
+  symmetric: true
+
+scenarios:
+  generator: gaussian_copula
+  n_raw: 2000
+  n_design: 30
+  reduction: kmeans_medoid

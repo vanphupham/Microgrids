@@ -9,7 +9,7 @@ import numpy as np
 import scipy.sparse as sps
 from gurobipy import GRB
 
-from .s1_7_1_config import Params
+from .s1_8_config import Params
 
 ALPHA_P = ("Gp", "Bp", "Dp", "Sp")
 ALPHA_M = ("Gm", "Bm", "Dm", "Cm", "Om")
@@ -53,7 +53,6 @@ class HorizonInput:
     buy_s: np.ndarray | None = None
     sell_s: np.ndarray | None = None
     prob: np.ndarray | None = None
-    scen_dist: np.ndarray | None = None
     u_start: np.ndarray | None = None
 
 
@@ -63,15 +62,16 @@ class MethodSpec:
     gamma: float = 0.0
     gamma_price: float | None = None
     price_robust: bool = True
-    beta: float = 0.0
-    alpha_cvar: float = 0.95
-    eps_cc: float = 0.05
-    theta: float = 0.0
     ldr: bool = True
     tie_eps: float = 0.01
     recourse_reg: float = 0.1
-    bound_scale: float = 1.0
+    bound_scale: float | tuple = 1.0  # scalar, or one factor per lead time (Bonferroni set)
     gamma_prefix: tuple | None = None
+    elastic: bool = False  # robust limits soft at VOLL instead of hard (no infeasible RO plan during islanding)
+    # correlated set of the SOC prefix limits by lead time, instead of the budget set:
+    # {"kind": "ellipsoid", "F", "d", "rho"} with S = F F' + diag(d), or
+    # {"kind": "dynamic", "phi", "sigma", "u_max", "budget"} with z_t = phi z_{t-1} + sigma_t u_t
+    soc_set: dict | None = None
     label: str = ""
 
     @property
@@ -144,6 +144,9 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
     m.Params.FeasibilityTol = solver.get("feasibility_tol", 1e-6)
     m.Params.OptimalityTol = solver.get("optimality_tol", 1e-6)
     m.Params.Threads = solver.get("threads", 1)
+    if spec.soc_set is not None and spec.soc_set["kind"] == "ellipsoid":
+        # LP outer approximation of the cones: much faster node relaxations than barrier QCP for these MISOCPs
+        m.Params.MIQCPMethod = solver.get("miqcp_method", 1)
 
     T, dt = inp.T, P.dt
     g = (np.asarray(inp.grid) > 0.5).astype(float)
@@ -207,7 +210,7 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
                + P.c_deg * dt * (pch.sum() + pdis.sum()) + P.c_curt * dt * curt.sum()
                + P.c_dr * dt * drdn.sum() + P.voll * dt * shed.sum())
     penalties = big * E * slo.sum() + big * E * term_s.sum() + big * dr_s.sum()
-    terminal_value = -P.v_E * E * soc[T] if hasB else 0.0  # linear value of stored energy at 24:00 (Section 1.6.3)
+    terminal_value = -P.v_E * E * soc[T] if hasB else 0.0  # linear value of stored energy at 24:00 (Section 1.8.1)
 
     alpha = None
     tie = 0.0
@@ -233,7 +236,7 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
         obj = nominal + penalties + terminal_value
     elif kind == "robust":
         obj = nominal + penalties + terminal_value + tie + _robust_layer(m, inp, spec, P, locals())
-    elif kind in ("saa", "cvar", "cc", "dro"):
+    elif kind == "saa":
         obj = penalties + tie + _scenario_layer(m, inp, spec, P, locals(), info)
     else:
         raise ValueError(kind)
@@ -249,6 +252,7 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
         return np.asarray(v.X, float)
 
     al = {k: np.clip(X(v), 0, 1) for k, v in alpha.items()} if alpha is not None else None
+    el_vars = info.pop("_elastic_vars", [])
     sched = Schedule(
         u=np.round(X(u)), pdg=X(pdg), pch=X(pch), pdis=X(pdis), pimp=X(pimp), pexp=X(pexp),
         drdn=X(drdn), drup=X(drup), curt=X(curt), shed=X(shed), soc=X(soc), alpha=al,
@@ -258,6 +262,7 @@ def solve_ems(inp: HorizonInput, spec: MethodSpec, P: Params, solver: dict | Non
     )
     sched.info["hit_time_limit"] = bool(status == GRB.TIME_LIMIT)
     sched.info["penalty_slack"] = float(X(slo).sum() + X(term_s).sum() + X(dr_s).sum())
+    sched.info["robust_slack"] = float(sum(np.asarray(x.X, float).sum() for x in el_vars))
     return sched
 
 
@@ -269,8 +274,29 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
     u, pdg, pch, pdis, pimp, pexp = v["u"], v["pdg"], v["pch"], v["pdis"], v["pimp"], v["pexp"]
     curt, shed, drdn, drup, soc, slo = v["curt"], v["shed"], v["drdn"], v["drup"], v["soc"], v["slo"]
     g, res, L, E, hasB = v["g"], v["res"], v["L"], v["E"], v["hasB"]
-    Dp = spec.bound_scale * np.asarray(inp.dplus, float)
-    Dm = spec.bound_scale * np.asarray(inp.dminus, float)
+    bs = np.asarray(spec.bound_scale, float)
+    if bs.ndim:
+        bs = np.resize(bs, T) if bs.size < T else bs[:T]  # factors by lead time, truncated to the (shrinking) horizon
+    Dp = bs * np.asarray(inp.dplus, float)
+    Dm = bs * np.asarray(inp.dminus, float)
+    Dp0, Dm0 = np.asarray(inp.dplus, float), np.asarray(inp.dminus, float)  # unit of the normalized errors z
+    el, elE = [], []
+
+    def ssE(n, name):
+        # elastic slack of a robust SOC limit (kWh, priced at VOLL)
+        if not spec.elastic:
+            return 0.0
+        x = m.addMVar(n, lb=0.0, name=name)
+        elE.append(x)
+        return x / max(E, 1e-9)
+
+    def ss(n, name):
+        # elastic slack of a robust limit (kW, priced at VOLL); 0 when the limit is hard
+        if not spec.elastic:
+            return 0.0
+        x = m.addMVar(n, lb=0.0, name=name)
+        el.append(x)
+        return x
     if spec.gamma_prefix is None:
         Gam = spec.gamma * T
         G1 = min(Gam, 1.0)
@@ -280,20 +306,73 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
         Gam = float(Gv[-1])
         G1 = np.minimum(Gv, 1.0)
         G1_0, G1_r, Gsoc = float(G1[0]), G1[1:], Gv
-    m.addConstr(pdg + G1 * Dp * a["Dp"] <= P.dg_pmax * u, name="r_dg_max")
-    m.addConstr(pdg - G1 * Dm * a["Dm"] >= P.dg_pmin * u, name="r_dg_min")
-    m.addConstr(pdg[0] + G1_0 * Dp[0] * a["Dp"][0] - inp.p_prev <= P.dg_rup, name="r_ramp_up0")
-    m.addConstr(inp.p_prev - pdg[0] + G1_0 * Dm[0] * a["Dm"][0] <= P.dg_rdn, name="r_ramp_dn0")
+    m.addConstr(pdg + G1 * Dp * a["Dp"] <= P.dg_pmax * u + ss(T, "e_dg_max"), name="r_dg_max")
+    m.addConstr(pdg - G1 * Dm * a["Dm"] + ss(T, "e_dg_min") >= P.dg_pmin * u, name="r_dg_min")
+    m.addConstr(pdg[0] + G1_0 * Dp[0] * a["Dp"][0] - inp.p_prev <= P.dg_rup + ss(1, "e_ramp_up0"), name="r_ramp_up0")
+    m.addConstr(inp.p_prev - pdg[0] + G1_0 * Dm[0] * a["Dm"][0] <= P.dg_rdn + ss(1, "e_ramp_dn0"), name="r_ramp_dn0")
     if T > 1:
-        m.addConstr(pdg[1:] - pdg[:-1] + G1_r * (Dp[1:] * a["Dp"][1:] + Dm[:-1] * a["Dm"][:-1]) <= P.dg_rup, name="r_ramp_up")
-        m.addConstr(pdg[:-1] - pdg[1:] + G1_r * (Dm[1:] * a["Dm"][1:] + Dp[:-1] * a["Dp"][:-1]) <= P.dg_rdn, name="r_ramp_dn")
-    m.addConstr(pdis - pch + G1 * Dp * a["Bp"] <= P.pdis_max, name="r_b_dis")
-    m.addConstr(pdis - pch - G1 * Dm * a["Bm"] >= -P.pch_max, name="r_b_ch")
-    m.addConstr(pimp - pexp + G1 * Dp * a["Gp"] <= P.imp_max * g, name="r_g_imp")
-    m.addConstr(pimp - pexp - G1 * Dm * a["Gm"] >= -P.exp_max * g, name="r_g_exp")
-    m.addConstr(shed + G1 * Dp * a["Sp"] <= L - drdn + drup, name="r_shed")
-    m.addConstr(curt + G1 * Dm * a["Cm"] <= res, name="r_curt")
-    if hasB and Gam > 0:
+        m.addConstr(pdg[1:] - pdg[:-1] + G1_r * (Dp[1:] * a["Dp"][1:] + Dm[:-1] * a["Dm"][:-1]) <= P.dg_rup + ss(T - 1, "e_ramp_up"),
+                    name="r_ramp_up")
+        m.addConstr(pdg[:-1] - pdg[1:] + G1_r * (Dm[1:] * a["Dm"][1:] + Dp[:-1] * a["Dp"][:-1]) <= P.dg_rdn + ss(T - 1, "e_ramp_dn"),
+                    name="r_ramp_dn")
+    m.addConstr(pdis - pch + G1 * Dp * a["Bp"] <= P.pdis_max + ss(T, "e_b_dis"), name="r_b_dis")
+    m.addConstr(pdis - pch - G1 * Dm * a["Bm"] + ss(T, "e_b_ch") >= -P.pch_max, name="r_b_ch")
+    m.addConstr(pimp - pexp + G1 * Dp * a["Gp"] <= P.imp_max * g + ss(T, "e_g_imp"), name="r_g_imp")
+    m.addConstr(pimp - pexp - G1 * Dm * a["Gm"] + ss(T, "e_g_exp") >= -P.exp_max * g, name="r_g_exp")
+    m.addConstr(shed + G1 * Dp * a["Sp"] <= L - drdn + drup + ss(T, "e_shed"), name="r_shed")
+    m.addConstr(curt + G1 * Dm * a["Cm"] <= res + ss(T, "e_curt"), name="r_curt")
+    if hasB and spec.soc_set is not None and spec.soc_set["kind"] == "ellipsoid":
+        # SOC prefix limits over the ellipsoid {z: z' S^-1 z <= rho^2}, S = F F' + diag(d): the worst case of the first t
+        # deviations is rho * sqrt(|p_t|^2 + sum_{i<t} d_i c_i^2) with p_t = sum_{i<t} F_i c_i (prefix sums);
+        # valid (conservative) because the box and the sign restriction of the deficits are dropped
+        Fm = np.asarray(spec.soc_set["F"], float)[:T]
+        dd = np.asarray(spec.soc_set["d"], float)[:T]
+        rho = float(spec.soc_set["rho"])
+        kap = dt / (P.eta_d * E)
+        K = Fm.shape[1]
+        for side, (Dv, ak) in {"L": (Dp0, "Bp"), "U": (Dm0, "Bm")}.items():
+            c = m.addMVar(T, lb=0.0, name=f"ell_c{side}")
+            m.addConstr(c == Dv * a[ak], name=f"ell_cdef{side}")
+            nrm = m.addMVar(T, lb=0.0, name=f"ell_n{side}")
+            pf = m.addMVar((T, K), lb=-GRB.INFINITY, name=f"ell_p{side}")
+            # r_t >= ||(r_{t-1}, sqrt(d_t) c_t)||: the diagonal part accumulated by a chain of 3-dimensional cones, so
+            # the model stays O(T K) instead of O(T^2) quadratic terms
+            r = m.addMVar(T, lb=0.0, name=f"ell_r{side}")
+            for t in range(T):
+                prev = pf[t - 1, :] if t else 0.0
+                m.addConstr(pf[t, :] == prev + Fm[t] * c[t], name=f"ell_pdef{side}{t}")
+                rq = float(dd[t]) * c[t] * c[t] + (r[t - 1] * r[t - 1] if t else 0.0)
+                m.addConstr(rq <= r[t] * r[t], name=f"ell_rsoc{side}{t}")
+                m.addConstr(pf[t, :] @ pf[t, :] + r[t] * r[t] <= nrm[t] * nrm[t], name=f"ell_soc{side}{t}")
+            if side == "L":
+                m.addConstr(soc[1:] + slo[1:] - kap * rho * nrm >= P.soc_min, name="e_socL")
+            else:
+                m.addConstr(soc[1:] + kap * rho * nrm <= P.soc_max + ssE(T, "e_socU"), name="e_socU")
+    elif hasB and spec.soc_set is not None:
+        # dynamic set z_t = phi z_{t-1} + sigma_t u_t, |u_t| <= u_max, sum_t |u_t| <= budget. The first t deviations enter
+        # the SOC as sum_i c_i z_i = sum_s w_{t,s} u_s with w_{t,s} = w_{t-1,s} + sigma_s phi^(t-1-s) c_{t-1} >= 0, so the
+        # worst case over box and budget is an LP dual like that of the budget set (exact for the dynamic set)
+        phi, um, Bu = (float(spec.soc_set[k]) for k in ("phi", "u_max", "budget"))
+        sg = np.asarray(spec.soc_set["sigma"], float)[:T]
+        t_idx, tau_idx, Ssum = _pairs(T)
+        npair = len(t_idx)
+        kap = dt / (P.eta_d * E)
+        gain = sg[tau_idx] * phi ** (t_idx - 1 - tau_idx)
+        old = np.where(tau_idx < t_idx - 1)[0]  # pairs with a predecessor (t - 1, s)
+        prev = (t_idx[old] - 1) * (t_idx[old] - 2) // 2 + tau_idx[old]
+        step = sps.identity(npair, format="csr") - sps.csr_matrix((np.ones(len(old)), (old, prev)), shape=(npair, npair))
+        for side, (Dv, ak) in {"L": (Dp0, "Bp"), "U": (Dm0, "Bm")}.items():
+            w = m.addMVar(npair, lb=0.0, name=f"dyn_w{side}")
+            m.addConstr(step @ w == (gain * Dv[t_idx - 1]) * a[ak][t_idx - 1], name=f"dyn_wdef{side}")
+            lam = m.addMVar(T, lb=0.0, name=f"dyn_lam{side}")
+            mu = m.addMVar(npair, lb=0.0, name=f"dyn_mu{side}")
+            m.addConstr(lam[t_idx - 1] + mu - w >= 0, name=f"dyn_dual{side}")
+            wcs = Bu * lam + um * (Ssum @ mu)
+            if side == "L":
+                m.addConstr(soc[1:] + slo[1:] - kap * wcs >= P.soc_min, name="d_socL")
+            else:
+                m.addConstr(soc[1:] + kap * wcs <= P.soc_max + ssE(T, "e_socU"), name="d_socU")
+    elif hasB and Gam > 0:
         t_idx, tau_idx, Ssum = _pairs(T)
         npair = len(t_idx)
         kap = dt / (P.eta_d * E)
@@ -304,7 +383,7 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
         lamU = m.addMVar(T, lb=0.0, name="lamU")
         muU = m.addMVar(npair, lb=0.0, name="muU")
         m.addConstr(lamU[t_idx - 1] + muU - Dm[tau_idx] * a["Bm"][tau_idx] >= 0, name="r_socU_dual")
-        m.addConstr(soc[1:] + kap * (Gsoc * lamU + Ssum @ muU) <= P.soc_max, name="r_socU")
+        m.addConstr(soc[1:] + kap * (Gsoc * lamU + Ssum @ muU) <= P.soc_max + ssE(T, "e_socU"), name="r_socU")
     kp = (inp.buy * a["Gp"] + P.mc_max * a["Dp"] + (P.c_deg + P.v_E / P.eta_d) * a["Bp"] + P.voll * a["Sp"])
     km = (-inp.sell * a["Gm"] - P.mc_min * a["Dm"] + (P.c_deg - P.v_E * P.eta_c) * a["Bm"]
           + P.c_curt * a["Cm"] + P.c_spill * a["Om"])
@@ -313,6 +392,10 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
     m.addConstr(lamC + muC >= dt * Dp * kp, name="r_cost_p")
     m.addConstr(lamC + muC >= dt * Dm * km, name="r_cost_m")
     wc = Gam * lamC.sum() + muC.sum()
+    if el or elE:
+        # an unprotected kW (per interval) or kWh of SOC margin is priced at VOLL
+        wc = wc + P.voll * dt * sum(x.sum() for x in el) + P.voll * sum(x.sum() for x in elE)
+        v["info"]["_elastic_vars"] = el + elE
     if spec.recourse_reg > 0 and inp.mplus is not None and Gam > 0:
         wc = wc + spec.recourse_reg * dt * ((np.asarray(inp.mplus) * kp).sum() + (np.asarray(inp.mminus) * km).sum())
     if spec.price_robust and inp.dprice is not None:
@@ -326,7 +409,7 @@ def _robust_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v
 
 
 def _scenario_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params, v: dict, info: dict):
-    # scenario recourse under the participation policy: SO (1.45), CVaR (1.48)-(1.49), CCO and DRO dual (Section 1.7.2)
+    # scenario recourse under the participation policy: SO (Eq. 1.50)
     T, dt = inp.T, P.dt
     a = v["alpha_used"]
     u, pdg, pch, pdis, pimp, pexp = v["u"], v["pdg"], v["pch"], v["pdis"], v["pimp"], v["pexp"]
@@ -374,46 +457,14 @@ def _scenario_layer(m: gp.Model, inp: HorizonInput, spec: MethodSpec, P: Params,
         socU = soc[1:] - DU[:, 1:]
         m.addConstr(P.soc_min - socL <= vs[0], name="s_socL")
         m.addConstr(socU - P.soc_max <= vs[1], name="s_socU")
-        soc_pen = 2.0 * P.v_E if spec.kind == "cc" else P.voll  # near-hard SOC limits except for CCO (Section 1.7.2)
-        cost = cost + soc_pen * E * vs.sum(axis=0).sum(axis=1) - P.v_E * E * (soc[T] - DL[:, T])
-        if spec.kind == "cc":
-            eps = spec.eps_cc
-            zL = m.addMVar(T, lb=-GRB.INFINITY, name="ccL_z")
-            nL = m.addMVar((S, T), lb=0.0, name="ccL_n")
-            m.addConstr(nL >= (P.soc_min - socL) - zL, name="ccL_def")
-            m.addConstr(zL + (1.0 / eps) * (p @ nL) <= 0, name="ccL")
-            zU = m.addMVar(T, lb=-GRB.INFINITY, name="ccU_z")
-            nU = m.addMVar((S, T), lb=0.0, name="ccU_n")
-            m.addConstr(nU >= (socU - P.soc_max) - zU, name="ccU_def")
-            m.addConstr(zU + (1.0 / eps) * (p @ nU) <= 0, name="ccU")
+        cost = cost + P.voll * E * vs.sum(axis=0).sum(axis=1) - P.v_E * E * (soc[T] - DL[:, T])
     C = m.addMVar(S, lb=-GRB.INFINITY, name="scen_cost")
     m.addConstr(C == cost, name="scen_cost_def")
-    if spec.kind in ("saa", "cc"):
-        return p @ C
-    if spec.kind == "cvar":
-        zeta = m.addMVar(1, lb=-GRB.INFINITY, name="zeta")
-        nu = m.addMVar(S, lb=0.0, name="nu")
-        m.addConstr(nu >= C - zeta, name="cvar_def")
-        cvar = zeta.sum() + (1.0 / (1.0 - spec.alpha_cvar)) * (p @ nu)
-        return p @ C + spec.beta * cvar
-    if spec.kind == "dro":
-        D = np.asarray(inp.scen_dist, float)
-        rho = m.addMVar(1, lb=0.0, name="dro_rho")
-        sig = m.addMVar(S, lb=-GRB.INFINITY, name="dro_sigma")
-        for i in range(S):
-            m.addConstr(sig[i] >= C - rho * D[i], name=f"dro_{i}")
-        return spec.theta * rho.sum() + p @ sig
-    raise ValueError(spec.kind)
-
-
-def plan_cost_parts(s: Schedule, buy: np.ndarray, sell: np.ndarray, P: Params) -> tuple[float, float]:
-    total = nominal_plan_cost(s, buy, sell, P)
-    term = P.v_E * P.E * (P.soc_T - s.soc[-1]) if P.has_bess else 0.0
-    return float(total - term), float(term)
+    return p @ C
 
 
 def nominal_plan_cost(s: Schedule, buy: np.ndarray, sell: np.ndarray, P: Params) -> float:
-    # planned cost C^plan: the schedule under the forecast, exact quadratic fuel cost, terminal correction (Section 1.7.2)
+    # planned cost C^plan: the schedule under the forecast, exact quadratic fuel cost, terminal correction (Section 1.8.1)
     dt = P.dt
     n = len(s.pdg)
     c = (P.dg_a * s.pdg ** 2 + P.dg_b * s.pdg + P.dg_c * s.u).sum() * dt

@@ -1,0 +1,315 @@
+"""Section 1.8.1: day cases, Monte Carlo test trajectories, and design scenarios."""
+from __future__ import annotations
+
+import json
+import pickle
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy.stats import norm
+from sklearn.cluster import KMeans
+from sklearn.covariance import LedoitWolf
+
+from .s1_8_config import DATA_DIR, Cfg, Params, load_config, params_from_cfg
+from .s1_8_data import load_processed
+from .s1_8_calibration import Calibration, UncertaintyModel
+from .s1_8_forecast import COL15, VARS
+
+QPH = 4
+
+
+def hhmm_to_step(s: str) -> int:
+    h, m = s.split(":")
+    return (int(h) * 60 + int(m)) // 15
+
+
+@dataclass
+class DayCase:
+    day: int
+    label: str
+    pv: np.ndarray
+    wind: np.ndarray
+    load: np.ndarray
+    load_flex: np.ndarray
+    rtp: np.ndarray
+    buy: np.ndarray
+    sell: np.ndarray
+    grid: np.ndarray
+    tou: np.ndarray
+    f_da: dict
+    F15_day: dict | None = None
+    bess_energy_factor: float = 1.0
+    bess_rte_drop: float = 0.0
+    island_notice_steps: int | None = None  # None: islanding announced at 00:00; n: known n steps before it starts
+    meta: dict = field(default_factory=dict)
+
+    @property
+    def k0(self) -> int:
+        return 96 * self.day
+
+
+def grid_view(case, t: int = 0) -> np.ndarray:
+    # grid availability as the planner sees it at step t: an islanding window is visible once t >= start - notice
+    g = np.asarray(case.grid, float)
+    n = getattr(case, "island_notice_steps", None)
+    if n is None:
+        return g
+    out = np.ones_like(g)
+    off = np.flatnonzero(g < 0.5)
+    if off.size:
+        runs = np.split(off, np.flatnonzero(np.diff(off) > 1) + 1)
+        for r in runs:
+            if t >= r[0] - int(n):
+                out[r] = 0.0
+    return out
+
+
+class DataBundle:
+    def __init__(self, cfg: Cfg | None = None):
+        self.cfg = cfg or load_config()
+        self.ts = load_processed()
+        with open(DATA_DIR / "processed" / "data_audit.json") as fh:
+            self.audit = json.load(fh)
+        self.P: Params = params_from_cfg(self.cfg, v_E=self.audit["v_E_mean_buy_price_train"])
+        self.F = {k: v for k, v in np.load(DATA_DIR / "forecasts" / "F15h.npz").items()}
+        with open(DATA_DIR / "forecasts" / "forecaster.pkl", "rb") as fh:
+            self.fc = pickle.load(fh)
+        self.cal = Calibration.load(DATA_DIR / "residuals" / "calibration.npz")
+        uc = self.cfg.uncertainty.calibration
+        self.um = UncertaintyModel(self.cal, self.ts, coverage=uc.coverage, symmetric=uc.symmetric)
+        t = self.ts
+        self.n_days = len(t) // 96
+        self.split_day = t.groupby("day")["split"].first().to_numpy()
+        self.valid_day = t.groupby("day")["day_valid"].first().to_numpy().astype(bool)
+        self.season_day = t.groupby("day")["season"].first().to_numpy()
+        self.doy_day = t.groupby("day")["doy"].first().to_numpy()
+        self.y = {v: t[COL15[v]].to_numpy() for v in VARS}
+        self.flex = t["load_flex_kw"].to_numpy()
+        self.tou_all = t["tou_charge"].to_numpy()
+        self.tod = t["tod"].to_numpy()
+        self.month = t["month"].to_numpy()
+        self.weekend = t["weekend"].to_numpy()
+        self.doy = t["doy"].to_numpy()
+        first_fc_day = 8
+        self.test_days = np.array([d for d in range(first_fc_day, self.n_days)
+                                   if self.split_day[d] == "test" and self.valid_day[d]])
+        self.train_days = np.array([d for d in range(first_fc_day, self.n_days)
+                                    if self.split_day[d] == "train" and self.valid_day[d]])
+        self.val_days = np.array([d for d in range(first_fc_day, self.n_days)
+                                  if self.split_day[d] == "val" and self.valid_day[d]])
+        self._da_res = None
+
+    def da_forecast(self, day: int) -> dict:
+        H = 24 * day
+        k0 = 96 * day
+        f = {v: self.F[v][H, 0:96].astype(float) for v in VARS}
+        sl = slice(k0, k0 + 96)
+        f["load_flex"] = f["load"] * self.fc.flex_share_for(self.month[sl], self.weekend[sl], self.tod[sl])
+        f["buy"] = f["price"] + self.tou_all[sl]
+        f["sell"] = f["price"].copy()
+        f["pvcs"] = self.fc.pvcs15_for(self.doy[sl], self.tod[sl])
+        return f
+
+    def rolling_real(self, day: int) -> dict:
+        H0 = 24 * day
+        return {v: self.F[v][H0:H0 + 24].astype(float) for v in VARS}
+
+    def rolling_synthetic(self, day: int, act15: dict) -> dict:
+        # synthetic days: the hourly rolling forecasts of MPC/RMPC are re-issued from the synthetic realization
+        s = {k: v.copy() for k, v in self.fc.series.items()}
+        H0 = 24 * day
+        for v in VARS:
+            s[v][H0:H0 + 24] = act15[v].reshape(24, QPH).mean(axis=1)
+        H = np.arange(H0, H0 + 24)
+        return self.fc.forecast15_for_hours(s, H)
+
+    def da_residuals(self) -> dict:
+        if self._da_res is None:
+            out = {}
+            for v in VARS:
+                Fd = np.stack([self.F[v][24 * d, 0:96] for d in range(self.n_days)]).astype(float)
+                out[v] = self.y[v].reshape(self.n_days, 96) - Fd
+            self._da_res = out
+        return self._da_res
+
+    def _finish(self, day, label, act, grid=None, rolling="synthetic", **kw) -> DayCase:
+        k0 = 96 * day
+        sl = slice(k0, k0 + 96)
+        tou = self.tou_all[sl]
+        f = self.da_forecast(day)
+        rtp = np.maximum(act["price"], 1e-4)
+        case = DayCase(day=day, label=label, pv=act["pv"], wind=act["wind"], load=act["load"],
+                       load_flex=act["load_flex"], rtp=rtp, buy=rtp + tou, sell=rtp.copy(),
+                       grid=np.ones(96) if grid is None else grid, tou=tou, f_da=f, **kw)
+        if rolling == "real":
+            case.F15_day = self.rolling_real(day)
+        else:
+            case.F15_day = None
+            case.meta["_act15"] = {"pv": act["pv"], "wind": act["wind"], "load": act["load"], "price": rtp}
+        return case
+
+    def ensure_rolling(self, case: DayCase) -> DayCase:
+        if case.F15_day is None:
+            case.F15_day = self.rolling_synthetic(case.day, case.meta["_act15"])
+        return case
+
+    def real_case(self, day: int, grid=None, label: str | None = None, **kw) -> DayCase:
+        sl = slice(96 * day, 96 * day + 96)
+        act = {v: self.y[v][sl].astype(float) for v in VARS}
+        act["load_flex"] = self.flex[sl].astype(float)
+        return self._finish(day, label or f"real_d{day}", act, grid=grid, rolling="real", **kw)
+
+    def _apply_errors(self, day: int, e: dict) -> dict:
+        # realization = day-ahead forecast + residuals, clipped to the physical range
+        f = self.da_forecast(day)
+        P = self.P
+        act = {
+            "pv": np.clip(f["pv"] + e["pv"], 0.0, P.pv_cap),
+            "wind": np.clip(f["wind"] + e["wind"], 0.0, P.wind_cap),
+            "load": np.maximum(f["load"] + e["load"], 0.0),
+            "price": np.maximum(f["price"] + e["price"], 1e-4),
+        }
+        sl = slice(96 * day, 96 * day + 96)
+        share = self.flex[sl] / np.maximum(self.y["load"][sl], 1e-6)
+        act["load_flex"] = act["load"] * share
+        return act
+
+    def transfer_residuals(self, day: int, rday: int, scale: float = 1.0) -> dict:
+        # residuals of day rday transferred to day `day`: PV in clear-sky units, load and price relative, wind absolute
+        E = self.da_residuals()
+        fd, fr = self.da_forecast(day), self.da_forecast(rday)
+        cs_d, cs_r = fd["pvcs"], fr["pvcs"]
+        thr = 0.02 * self.P.pv_cap
+        pv_norm = np.where(cs_r > thr, E["pv"][rday] / np.maximum(cs_r, thr), 0.0)
+        e = {
+            "pv": scale * pv_norm * cs_d,
+            "wind": scale * E["wind"][rday],
+            "load": scale * E["load"][rday] / np.maximum(fr["load"], 1e-6) * fd["load"],
+            "price": scale * E["price"][rday] / self._price_unit(fr) * self._price_unit(fd),
+        }
+        return e
+
+    def _price_unit(self, f: dict):
+        # unit of the price errors: the forecast (relative errors, default) or 1 USD/kWh (absolute errors, for sites whose
+        # wholesale price comes close to zero, uncertainty.price_error: absolute)
+        if self.cfg.uncertainty.get("price_error", "relative") == "absolute":
+            return np.ones(96)
+        return np.maximum(f["price"], 1e-6)
+
+    def mc_case(self, day: int, rday: int, island: tuple | None = None, scale: float = 1.0, label: str = "",
+                notice_steps: int | None = None) -> DayCase:
+        e = self.transfer_residuals(day, rday, scale)
+        act = self._apply_errors(day, e)
+        grid = np.ones(96)
+        if island is not None:
+            grid[island[0]:island[1]] = 0.0
+        return self._finish(day, label or f"mc_d{day}_r{rday}", act, grid=grid, island_notice_steps=notice_steps,
+                            meta={"residual_day": int(rday), "island": island, "error_scale": scale,
+                                  "island_notice_steps": notice_steps})
+
+    def mc_trajectories(self, seed: int, n: int, island_probability: float | None = None,
+                        durations_h=None, start_window=None, season_window: int | None = None,
+                        force_island: bool | None = None, pool: str = "test") -> list[dict]:
+        # forecast day d and residual day within +-season_window days; pool "test" for evaluation, "val" for tuning
+        mc = self.cfg.experiment.monte_carlo
+        p_isl = mc.island_probability if island_probability is None else island_probability
+        durs = mc.island_duration_h if durations_h is None else durations_h
+        win = mc.island_start_window if start_window is None else start_window
+        sw = mc.season_window_days if season_window is None else season_window
+        rng = np.random.default_rng(seed)
+        days = {"test": self.test_days, "val": self.val_days}[pool]
+        doy = self.doy_day
+        out = []
+        s0, s1 = hhmm_to_step(win[0]), hhmm_to_step(win[1])
+        for i in range(n):
+            d = int(rng.choice(days))
+            dist = np.abs(doy[days] - doy[d])
+            dist = np.minimum(dist, 366 - dist)
+            pool = days[dist <= sw]
+            r = int(rng.choice(pool))
+            isl = None
+            has = rng.random() < p_isl if force_island is None else force_island
+            if has:
+                dur = int(rng.choice(durs)) * 4
+                st = int(rng.integers(s0, s1 + 1))
+                isl = (st, min(96, st + dur))
+            out.append({"id": i, "seed": seed, "day": d, "rday": r, "island": isl})
+        return out
+
+    def fit_copula(self) -> None:
+        # Gaussian copula of the normalised day-ahead residuals, seasonal empirical marginals, Ledoit-Wolf correlation
+        E = self.da_residuals()
+        days = self.train_days
+        Z = self._normalise(E, days)
+        seasons = self.season_day[days]
+        self.cop_marg = {}
+        U = np.zeros_like(Z)
+        for s in range(4):
+            rows = seasons == s
+            srt = np.sort(Z[rows], axis=0)
+            self.cop_marg[s] = srt
+            ranks = np.argsort(np.argsort(Z[rows], axis=0), axis=0)
+            U[rows] = (ranks + 1) / (rows.sum() + 1)
+        G = norm.ppf(U)
+        live = Z.std(axis=0) > 1e-9
+        lw = LedoitWolf().fit(G[:, live])
+        C = lw.covariance_
+        d = np.sqrt(np.diag(C))
+        C = C / np.outer(d, d)
+        self.cop_live = live
+        self.cop_chol = np.linalg.cholesky(C + 1e-9 * np.eye(C.shape[0]))
+
+    def _normalise(self, E: dict, days: np.ndarray) -> np.ndarray:
+        out = []
+        thr = 0.02 * self.P.pv_cap
+        for d in days:
+            f = self.da_forecast(d)
+            pv = np.where(f["pvcs"] > thr, E["pv"][d] / np.maximum(f["pvcs"], thr), 0.0)
+            out.append(np.concatenate([pv, E["wind"][d] / max(self.P.wind_cap, 1e-6),
+                                       E["load"][d] / np.maximum(f["load"], 1e-6),
+                                       E["price"][d] / self._price_unit(f)]))
+        return np.asarray(out)
+
+    def scenario_set(self, day: int, n_design: int, seed: int, n_raw: int | None = None,
+                     grid: np.ndarray | None = None) -> dict:
+        # n_raw copula samples reduced by k-means to n_design medoids with the cluster shares as probabilities
+        if not hasattr(self, "cop_chol"):
+            self.fit_copula()
+        n_raw = n_raw or int(self.cfg.uncertainty.scenarios.n_raw)
+        rng = np.random.default_rng(1_000_003 * seed + day)
+        s = self.season_day[day]
+        live = self.cop_live
+        g = rng.standard_normal((n_raw, live.sum())) @ self.cop_chol.T
+        u = norm.cdf(g)
+        srt = self.cop_marg[s]
+        n_s = srt.shape[0]
+        Zs = np.zeros((n_raw, live.size))
+        pos = u * (n_s - 1)
+        lo = np.floor(pos).astype(int)
+        w = pos - lo
+        cols = np.where(live)[0]
+        hi = np.minimum(lo + 1, n_s - 1)
+        Zs[:, cols] = srt[lo, cols] * (1 - w) + srt[hi, cols] * w
+        f = self.da_forecast(day)
+        P = self.P
+        e_pv = Zs[:, 0:96] * f["pvcs"]
+        e_w = Zs[:, 96:192] * P.wind_cap
+        e_l = Zs[:, 192:288] * f["load"]
+        e_p = Zs[:, 288:384] * self._price_unit(f)
+        pv = np.clip(f["pv"] + e_pv, 0, P.pv_cap)
+        wd = np.clip(f["wind"] + e_w, 0, P.wind_cap)
+        ld = np.maximum(f["load"] + e_l, 0)
+        pr = np.maximum(f["price"] + e_p, 1e-4)
+        xi = (ld - f["load"]) - (pv - f["pv"]) - (wd - f["wind"])
+        dpr = pr - f["price"]
+        feats = np.concatenate([xi / max(xi.std(), 1e-6), dpr / max(dpr.std(), 1e-9)], axis=1)
+        k = min(n_design, n_raw)
+        km = KMeans(n_clusters=k, n_init=3, random_state=seed).fit(feats)
+        reps, prob = [], []
+        for c in range(k):
+            members = np.where(km.labels_ == c)[0]
+            dist = ((feats[members] - km.cluster_centers_[c]) ** 2).sum(axis=1)
+            reps.append(members[np.argmin(dist)])
+            prob.append(len(members) / n_raw)
+        reps = np.asarray(reps)
+        return {"xi": xi[reps], "dprice": dpr[reps], "prob": np.asarray(prob)}

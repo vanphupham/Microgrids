@@ -1,4 +1,4 @@
-"""Section 1.6: robust MPC (RMPC, Eq. 1.55) re-solved every 15 min with a horizon shrinking to 24:00; gamma = 0 gives MPC."""
+"""Section 1.6: robust MPC (RMPC, Eq. 1.61) re-solved every 15 min with a horizon shrinking to 24:00; gamma = 0 gives MPC."""
 from __future__ import annotations
 
 import re
@@ -6,22 +6,24 @@ import re
 import numpy as np
 
 from .s1_4_milp_core import MethodSpec, nominal_plan_cost, solve_ems
-from .s1_7_1_config import Params
-from .s1_7_6_inputs import rolling_input
-from .s1_7_6_realtime_controller import PlantState
+from .s1_5_robust import _scale
+from .s1_8_config import Params
+from .s1_8_inputs import rolling_input
+from .s1_8_realtime_controller import PlantState
 
 
 class RMPC:
     def __init__(self, case, bundle, P: Params, horizon_h: float = 24.0, gamma: float = 0.5,
                  horizon_dependent: bool = True, price_robust: bool = False, solver=None, kind: str = "robust",
-                 bound_scale: float = 1.0, gamma_prefix=None):
+                 bound_scale: float = 1.0, gamma_prefix=None, elastic: bool = False, soc_set: dict | None = None):
         self.case = bundle.ensure_rolling(case)
         self.bundle = bundle
         self.P = P
         self.Hs = int(round(horizon_h * 4))
-        self.spec = MethodSpec(kind, gamma=gamma, price_robust=price_robust, label=f"M5_H{horizon_h:g}_G{gamma:.2f}",
-                               bound_scale=float(bound_scale),
-                               gamma_prefix=None if gamma_prefix is None else tuple(gamma_prefix))
+        self.spec = MethodSpec(kind, gamma=gamma, price_robust=price_robust, label="RMPC",
+                               bound_scale=_scale(bound_scale),
+                               gamma_prefix=None if gamma_prefix is None else tuple(gamma_prefix),
+                               elastic=bool(elastic), soc_set=soc_set)
         self.dyn = horizon_dependent
         self.solver = solver
         self.last = None

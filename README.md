@@ -1,150 +1,79 @@
-# Microgrid EMS under uncertainty
+# Uncertainty modeling and robust control in microgrid operation
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24667292.svg)](https://doi.org/10.5281/zenodo.24667292)
+Companion code and results for the book chapter "Uncertainty Modeling and Robust Control in Microgrid Operation" (Pham Van Phu). The repository contains the illustrative example of Section 1.8. A deterministic schedule (DET), stochastic optimization (SO), adjustable robust optimization (ARO), model predictive control (MPC), and robust MPC (RMPC) are compared with a perfect-forecast reference (PF) on a single microgrid model with the data of two sites, using the same forecasts, a single MILP core, and a single real-time controller. Robust optimization with predetermined recourse (RO) appears in Fig. 1.24.
 
-Companion code and results for the book chapter "Uncertainty Modeling and Robust Control in Microgrid Operation" (Pham Van Phu). Nine EMS strategies and a perfect-forecast reference are compared on a single microgrid using the same forecasts, a single MILP core, and a single real-time controller, so any differences in outcomes are due to the EMS decision.
-
-## Requirements
-
-| Software | Minimum | Tested |
+| Site | Data | Test |
 |---|---|---|
-| Python | 3.11 | 3.13.14 |
-| numpy | 2.0 | 2.5.1 |
-| pandas | 2.2 | 3.0.3 |
-| scipy | 1.13 | 1.18.0 |
-| scikit-learn | 1.5 | 1.9.0 |
-| matplotlib | 3.9 | 3.11.0 |
-| PyYAML | 6.0 | 6.0.3 |
-| joblib | 1.4 | 1.5.3 |
-| gurobipy | 11.0 | 13.0.2 |
-| pytest | 8.0 | 9.2.0 |
-| jupyter (notebook example only) | 1.0 | – |
+| 1 | hourly load, PV, wind, and prices of 2015-2017, interpolated to 15 min | 220 days |
+| 2 | measured 15-min load and PV of the UC San Diego campus, 2015-2018, and California day-ahead prices | 293 days |
 
-**Gurobi.** `pip install gurobipy` comes with a licence limited to 2000 variables. That is enough for the tests and
-for all scripts that work on the stored results (they need no solver at all). Simulating days needs a full licence;
-academic licences are free (<https://www.gurobi.com/academia/>, then `grbgetkey <key>`).
+The equipment, the cost coefficients, and the islanding events of Site 2 are assumed equal to those of Site 1. The example
+is not a field validation.
 
-## Install
+## Tables and figure of Section 1.8
+
+No solver and no dataset are needed. The script reads the stored trajectory results in `results/`.
 
 ```bash
 git clone https://github.com/vanphupham/Microgrids.git && cd Microgrids
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt           # minimum versions; env/requirements-lock.txt has the exact ones
-python bench.py check                     # what is available on this machine
-python bench.py test                      # tests that need the dataset or a full licence are skipped
+pip install -r requirements.txt
+python scripts/s1_8_results.py
 ```
 
-Conda: `conda env create -f env/environment.yml && conda activate microgrids`.
-
-## Chapter section → file
-
-File names keep the order of the chapter. The prefixes `s1_7_2` to `s1_7_7` follow an earlier, longer version of
-Section 1.7 and now all belong to Sections 1.7.1–1.7.2 of the published chapter.
-
-| Section | File | Tables / figures |
+| Chapter | Output in `results/` | Trajectory results |
 |---|---|---|
-| 1.4 MILP formulation | `src/s1_4_milp_core.py` | Eqs. (1.24)–(1.44) |
-| 1.5 decision strategies | `src/s1_5_deterministic.py` (PF, DET), `src/s1_5_stochastic.py` (SO, CCO, CVaR), `src/s1_5_robust.py` (RO, ARO), `src/s1_5_dro.py` (DRO) | Table 1.7 |
-| 1.6 robust MPC | `src/s1_6_rmpc.py` (RMPC, MPC) | |
-| 1.7.1 system, data, and uncertainty | `src/s1_7_1_config.py`, `config/*.yaml`, `src/s1_7_2_data.py`, `scripts/s1_7_2_prepare_data.py`, `src/s1_7_3_forecast.py`, `src/s1_7_3_calibration.py`, `src/s1_7_4_scenarios.py`, `config/scenarios.yaml` | Tables 1.4–1.6 |
-| 1.7.2 compared methods and evaluation | `src/s1_7_6_inputs.py`, `src/s1_7_6_realtime_controller.py`, `scripts/s1_7_6_verify_model.py`, `src/s1_7_7_metrics.py`, `analysis/ems_results.py`, `scripts/s1_7_7_run_campaign.py` | Tables 1.7–1.8, Fig. 1.7 |
-| 1.7.3 additional experiments | `scripts/s1_7_8_run_additional.py` | |
-| 1.8.1 coverage | `scripts/s1_8_01_coverage.py` | Table 1.9, Fig. 1.8 |
-| 1.8.2 out-of-sample performance | `scripts/s1_8_02_out_of_sample.py` | Tables 1.10–1.11, Fig. 1.9 |
-| 1.8.3 value of feedback and robustness | `scripts/s1_8_03_feedback_robustness.py` | Table 1.12 |
-| 1.8.4 resampling scheme | `scripts/s1_8_04_resampling.py` | Table 1.13 |
-| 1.8.5 historical test days | `scripts/s1_8_05_historical_days.py` | Table 1.14 |
-| 1.8.6 price of robustness | `scripts/s1_8_06_price_of_robustness.py` | Table 1.15, Fig. 1.10 |
-| 1.8.7 trajectory-level calibration | `scripts/s1_8_07_trajectory_calibration.py` | Table 1.16, Fig. 1.11 |
-| 1.8.8 forecast-error scale κ | `scripts/s1_8_08_error_scale.py` | Table 1.17, Figs. 1.12–1.13 |
-| 1.8.9 system and method parameters | `scripts/s1_8_09_parameters.py` | Tables 1.18–1.19, Fig. 1.14 |
-| 1.8.10 stress scenarios | `scripts/s1_8_10_stress.py` | Tables 1.20–1.22, Figs. 1.15–1.16 |
-| 1.8.11 computation | `scripts/s1_8_11_computation.py` | Table 1.23, Fig. 1.17 |
+| Table 1.10, strategies at both sites | `Table_1.10.csv` | `site1/test`, `site2/test` |
+| Fig. 1.24, forecast-error scale | `Figure_1.24.png` | `site2/kappa`, `site2/test` |
+| Table 1.11, VOLL, BESS, and grid connection | `Table_1.11.csv` | `site2/sensitivity` |
+| Table 1.12, marginal and trajectory-level sets | `Table_1.12.csv` | `site1/joint_sets`, `site2/joint_sets` |
+| Numbers quoted in the text | `text_numbers.csv` | the files above, `unannounced`, and `site2/minimal_controller` |
 
-Other folders: `analysis/` (statistics, table and figure code used by the scripts), `src/runner.py` and `src/api.py`
-(experiment engine and reader API), `results/guide/` (stored results: per-trajectory metrics, tables, figures
-`Figure_1.8.png` … `Figure_1.17.png`, QA, frozen configuration), `chapter/` (reader guide with every result table:
-[chapter/README.md](chapter/README.md)), `examples/`, `tests/`.
+`python -m pytest` checks that the stored results give the numbers printed in the chapter.
 
-## Run
+Each row of a trajectory file is one strategy on one day: realized cost (USD/day, with the value of the final stored
+energy), energy not served, whether the real-time controller changed the plan, the corrected energy, and the forecast day
+and error day used for the confidence intervals. For Site 1, the corrected energy of the main test was not recorded.
 
-**Tables and figures of Section 1.8** (fresh clone, no solver, no dataset):
+## Code
 
-```bash
-python scripts/s1_8_02_out_of_sample.py   # prints Tables 1.10-1.11, redraws results/guide/figures/Figure_1.9.png
-python bench.py results                   # all eleven s1_8 scripts
-```
-
-Figures are written at 600 dpi. Fig. 1.17 needs the run logs (see below); without them the stored figure is kept.
-
-**One day** (needs the dataset, see [data/README.md](data/README.md), and a full Gurobi licence):
-
-```bash
-python bench.py prepare                   # once: forecasts and bounds (scripts/s1_7_2_prepare_data.py)
-python bench.py day --scenario S9 --date 2017-09-05 --methods DET,RO-2S@0.5,DMPC,RMPC@0.5
-```
-
-```python
-from src import api
-day = api.case("S9", date="2017-09-05")
-summary, dispatch = api.compare(day, ["DET", "RO-2S@0.5", "DMPC", "RMPC@0.5"])
-df = api.evaluate(["DET", "DMPC", "RMPC@0.5"], n=50)
-api.paired(df, "RMPC@0.5", "DMPC")
-```
-
-A custom EMS method is a function `(case, bundle, P) -> schedule`; see `examples/02_custom_method.py`.
-
-**Full campaign** (about 12–15 h on 12 cores, writes to `results/guide_reproduced/`):
-
-```bash
-python bench.py reproduce --yes                          # scripts/s1_7_7_run_campaign.py --stage all, then the analysis
-python scripts/s1_7_8_run_additional.py --stage all      # additional experiments of Section 1.7.3
-python bench.py analyze                                  # rebuild results/guide from the run logs (scripts/s1_8_rebuild_from_logs.py)
-```
-
-The run logs of the published campaign (`Microgrids-run-logs-v1.1.zip`, attached to the release) go to
-`results/guide/raw/`. `python bench.py demo` runs the whole campaign at a tiny scale.
-
-## Method names
-
-| Chapter | Code |
+| Chapter | File |
 |---|---|
-| PF | `ORACLE` |
-| DET | `DET` |
-| MPC | `DMPC` |
-| SO, CVaR | `SO`, `CVaR` |
-| CCO | `CC` |
-| DRO | `DRO` |
-| RO<sub>γ</sub> | `RO-B@γ` (tables: `RO-B@G0.50`) |
-| ARO<sub>γ</sub> | `RO-2S@γ` (tables: `RO-2S@G0.50`) |
-| RMPC<sub>γ</sub> | `RMPC@γ` (tables: `RMPC@G0.50`) |
+| Section 1.4, formulation | `src/s1_4_milp_core.py` |
+| Section 1.5, strategies | `src/s1_5_deterministic.py` (PF, DET), `src/s1_5_stochastic.py` (SO), `src/s1_5_robust.py` (RO, ARO) |
+| Section 1.6, predictive control | `src/s1_6_rmpc.py` (MPC, RMPC) |
+| Section 1.8.1, data, forecasts, and bounds | `src/s1_8_data.py`, `src/s1_8_forecast.py`, `src/s1_8_calibration.py`, `src/s1_8_scenarios.py` |
+| Section 1.8.1, controller and metrics | `src/s1_8_inputs.py`, `src/s1_8_realtime_controller.py`, `src/s1_8_metrics.py` |
+| Section 1.8.4, trajectory-level sets | `src/s1_8_joint_sets.py` |
+| Table 1.9, parameters | `config/site1/`, `config/site2/` |
 
-γ = Γ/T is the normalized budget in [0, 1].
+CVaR, chance-constrained, and distributionally robust optimization are reviewed in the chapter but are not part of the
+example.
 
-## Citation and licence
+The budgets of RO and ARO have the lowest mean cost on 200 validation trajectories (`budget_selection.csv`). RMPC uses
+0.50 at both sites. At Site 1 the validation selected a budget of 0, which is MPC.
 
-If you use this code, please cite the book chapter and the archived code version. GitHub's "Cite this repository"
-button reads both from `CITATION.cff`.
+## Run the simulations
 
-```bibtex
-@incollection{Pham2026Uncertainty,
-  author = {Pham, Van Phu},
-  title  = {Uncertainty Modeling and Robust Control in Microgrid Operation},
-  year   = {2026},
-  note   = {Book chapter, bibliographic details to be completed on publication}
-}
+The simulations need the datasets (`data/README.md`) and a full Gurobi installation, because the models exceed the size
+limit of the version installed by pip.
 
-@software{Pham2026MicrogridsCode,
-  author    = {Pham, Van Phu},
-  title     = {Microgrid EMS under uncertainty: companion code},
-  version   = {1.2.1},
-  year      = {2026},
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24667292},
-  url       = {https://doi.org/10.5281/zenodo.24667292}
-}
+```bash
+export MICROGRID_SITE=2                                            # 1 or 2
+python scripts/prepare_data.py                                     # forecasts, bounds, trajectory-level sets
+python scripts/run_experiments.py --stage test --n 20              # quick check on 20 trajectories
+python scripts/run_experiments.py --stage all                      # all experiments, several days on one computer
+python scripts/s1_8_results.py --results results_reproduced        # tables from your own runs of both sites
 ```
 
-The code is released under the MIT licence (`LICENSE`). The stored results in `results/` are covered by the same
-licence. The source dataset is not included and is available from the author on request (`data/README.md`).
-Changes are listed in `CHANGELOG.md`.
+`prepare_data.py` rewrites `results/site<k>/uncertainty_sets.json`, which the runs read. Copy this file to
+`results_reproduced/site<k>/` before the last command. The solver stops at a relative gap of 0.1 % or at a
+time limit, so single trajectories can differ slightly between computers. The scenarios of SO at Site 1 also depend on the
+versions of the libraries. A repeated run of SO on 300 trajectories changed the cost of single days,
+but the mean cost by only -1.7 USD/day (standard error 1.7).
+
+The stored results were computed with Python 3.13.14, numpy 2.5.1, pandas 3.0.3, scipy 1.18.0, scikit-learn 1.9.0, and
+Gurobi 13.0.2.
+
+## Citation
+
+`CITATION.cff` contains the reference of the chapter and of this code.

@@ -1,0 +1,29 @@
+section,quantity,value,lo,hi
+1.8.2,Site 1: cost MPC - DET,-36.2063,-60.1429,-19.1249
+1.8.2,Site 1: cost reduction of MPC relative to DET (%),8.83377,,
+1.8.2,Site 1: cost MPC - ARO,-8.68025,-13.3689,-5.79561
+1.8.2,Site 1: cost RMPC - MPC,0.93011,-0.345978,1.70388
+1.8.2,Site 2: cost MPC - DET,-182.945,-275.912,-117.623
+1.8.2,Site 2: cost reduction of MPC relative to DET (%),32.2065,,
+1.8.2,Site 2: cost MPC - ARO,-48.8215,-83.9505,-26.2099
+1.8.2,Site 2: cost RMPC - MPC,-0.303194,-1.62055,0.815206
+1.8.3,kappa = 3: cost RMPC - MPC,-14.6348,-25.8737,-7.12357
+1.8.3,kappa = 3: EENS MPC,10.5059,,
+1.8.3,kappa = 3: EENS RMPC,7.60165,,
+1.8.3,VOLL 2 USD/kWh: cost DET - MPC,66.3565,,
+1.8.3,VOLL 20 USD/kWh: cost DET - MPC,671.499,,
+1.8.3,BESS 250 kWh: cost DET - MPC,243.61,,
+1.8.3,BESS 750 kWh: cost DET - MPC,105.601,,
+1.8.3,Grid connection 200 kW: trajectories with an RMPC solve at the time limit,129,,
+1.8.5,Site 1: EENS DET under unannounced islanding,177.366,,
+1.8.5,Site 1: EENS SO under unannounced islanding,146.742,,
+1.8.5,Site 1: EENS RO under unannounced islanding,112.449,,
+1.8.5,Site 1: EENS ARO under unannounced islanding,127.029,,
+1.8.5,Site 2: EENS DET under unannounced islanding,357.999,,
+1.8.5,Site 2: EENS SO under unannounced islanding,271.02,,
+1.8.5,Site 2: EENS RO under unannounced islanding,213.074,,
+1.8.5,Site 2: EENS ARO under unannounced islanding,232.169,,
+1.8.5,"EENS MPC, common controller",0.373528,,
+1.8.5,"EENS MPC, minimal controller",30.3274,,
+1.8.5,"EENS RMPC, common controller",0.0672527,,
+1.8.5,"EENS RMPC, minimal controller",0.963682,,

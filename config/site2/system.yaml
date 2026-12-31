@@ -1,0 +1,73 @@
+simulation:
+  dt_minutes: 15
+  steps_per_day: 96
+  horizon_steps: 96
+  update_steps: 1
+
+data:
+  raw_file: raw/historical_data.csv
+  raw_resolution_minutes: 15
+  reject_repeated_series: true
+  timestamp_label: interval_start
+  timezone: local_standard_time
+  columns:
+    time: DateTime
+    load_inflexible: Inflexible Load
+    load_flexible: [Flexible Load]
+    price: RTP
+    ghi: GHI
+    temperature: T2m
+    pv: PV Power
+    wind: Wind Power
+  scaling:
+    # one factor 450 / 704.24 for load and PV keeps their measured ratio; equipment and costs as in config/site1
+    pv_reference_kw: 333.89
+    wind_reference_kw: 1.0
+    load_peak_kw: 450.0
+  provenance:
+    source: "UC San Diego campus: 5 building meters and 4 PV plants, 15-min averages 2015-2018 (Silwal et al. 2021, doi 10.1063/5.0038650)"
+    price: "CAISO day-ahead LMP, node LAJOLLA_6_N001, hourly (Brown and O'Sullivan 2019, doi 10.5281/zenodo.3562896)"
+    weather: "ERA5 GHI and 2-m temperature, hourly, through Open-Meteo"
+    label: "MEASURED load, PV and price; no wind; flexible-load share, tariff adder, equipment and islanding events are assumptions"
+  wind_override_file: null
+  quality:
+    constant_run_flag_hours: 24
+    pv_daylight_zero_flag_hours: 24
+
+split:
+  train: 0.60
+  validation: 0.20
+  test: 0.20
+
+pv:
+  capacity_kw: 213.35
+wind:
+  capacity_kw: 0.0
+
+generator:
+  p_min_kw: 30.0
+  p_max_kw: 300.0
+  ramp_up_kw_per_step: 100.0
+  ramp_down_kw_per_step: 100.0
+  initial_on: false
+  initial_p_kw: 0.0
+
+bess:
+  energy_kwh: 500.0
+  p_charge_max_kw: 200.0
+  p_discharge_max_kw: 200.0
+  soc_min: 0.10
+  soc_max: 0.90
+  soc_initial: 0.50
+  soc_terminal: 0.50
+  soc_terminal_tolerance: 0.05
+  eta_charge: 0.95
+  eta_discharge: 0.95
+
+grid:
+  import_max_kw: 300.0
+  export_max_kw: 300.0
+
+demand_response:
+  max_fraction: 0.20
+  energy_neutral: daily
